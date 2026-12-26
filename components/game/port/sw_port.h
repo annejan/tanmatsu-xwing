@@ -74,6 +74,7 @@ typedef struct {
     int volume;       // percent
     int sensitivity;  // percent, of the arrows and the mouse in flight
     int invert;       // 1: up on the arrows and the mouse is nose up
+    int large;        // TIE Fighter: fly in 640x480
 } sw_settings_t;
 extern sw_settings_t sw_settings;
 void sw_settings_load(const char* folder);

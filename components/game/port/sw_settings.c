@@ -12,6 +12,7 @@ static const struct { const char* name; int* value; int least, most; } items[] =
     {"volume", &sw_settings.volume, 0, 100},
     {"sensitivity", &sw_settings.sensitivity, 10, 300},
     {"invert", &sw_settings.invert, 0, 1},
+    {"large", &sw_settings.large, 0, 1},
 };
 #define COUNT ((int)(sizeof(items) / sizeof(items[0])))
 
@@ -45,7 +46,7 @@ void sw_settings_flush(void) {
     if (f == NULL) { return; }
     fputs("# Settings of the Tanmatsu version. Read when the game starts.\n"
           "# volume: 0 to 100. sensitivity: 10 to 300, of the arrow keys and the mouse in flight.\n"
-          "# invert: 1 swaps up and down in flight.\n", f);
+          "# invert: 1 swaps up and down in flight. large: 1 flies TIE Fighter in 640x480.\n", f);
     for (int i = 0; i < COUNT; i++) { fprintf(f, "%s = %d\n", items[i].name, *items[i].value); }
     fclose(f);
 }

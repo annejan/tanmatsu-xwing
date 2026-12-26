@@ -141,6 +141,10 @@ if XW:
     change("src/xw_dos94/audio/gamesnd.c", ("outputSampleRate = 44100", "outputSampleRate = 22050"),
            ("Output_Start(44100", "Output_Start(22050"))
 else:
+    # 12.6 MB of tables for the models of 1998, which are not used.
+    change("src/tie_runtime/display/tie98_texture_cache.c",
+           ("SOFTWARE_SHADE_TABLE_CACHE_SIZE = 1024", "SOFTWARE_SHADE_TABLE_CACHE_SIZE = 1"),
+           ("HARDWARE_SHADE_TABLE_CACHE_SIZE = 1024", "HARDWARE_SHADE_TABLE_CACHE_SIZE = 1"))
     change("src/tie_runtime/audio/imuse_session.c", ("TIE_IMUSE_AUDIO_RATE = 44100", "TIE_IMUSE_AUDIO_RATE = 22050"))
 
 # ---- the picture for the GPU's renderer: X-Wing keeps 4 MB of it ----
@@ -197,6 +201,13 @@ for path in embedded:
         for old, new in (("  version: xw98", "  version: xw94"), ("update_rate: unlocked", "update_rate: native"),
                          ("arrangement: windows", "arrangement: adlb"), ("mouse_flight: true", "mouse_flight: false")):
             if old not in text:
+                sys.exit(f"{path}: {old!r} is not in it")
+            text = text.replace(old, new)
+    elif path.endswith("/config.yaml"):
+        for old, new, n in (("  version: tie98", "  version: tie95", 2), ("update_rate: unlocked", "update_rate: tie95", 1),
+                            ("mouse_flight: true", "mouse_flight: false", 1), ("sb16_filter: true", "sb16_filter: false", 1),
+                            ("player_engine_sound: true", "player_engine_sound: false", 1)):
+            if text.count(old) != n:
                 sys.exit(f"{path}: {old!r} is not in it")
             text = text.replace(old, new)
     data = text.encode("utf-8", "surrogateescape")

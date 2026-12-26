@@ -1,0 +1,77 @@
+0 step 33333
+0 label start
++30 click
++60 click
++60 click
++40 click
++80 click
++80 click
++150 key S
++6 key C
++6 key O
++6 key U
++6 key T
++20 shot tv00.ppm
++6 key Return
++80 shot tv01.ppm
++10 label menus
++1 mission b11m1mw
++1 scene 3
++60 label b11m1mw
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++5 key T
++5 key Left 8
++15 shot Tb11m1mw_1.ppm
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++5 key T
++5 key Left 8
++15 shot Tb11m1mw_2.ppm
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++5 key T
++5 key Left 8
++15 shot Tb11m1mw_3.ppm
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++5 key T
++5 key Left 8
++15 shot Tb11m1mw_4.ppm
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++5 key T
++5 key Left 8
++15 shot Tb11m1mw_5.ppm
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++5 key T
++5 key Left 8
++15 shot Tb11m1mw_6.ppm
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++5 key T
++5 key Left 8
++15 shot Tb11m1mw_7.ppm
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++15 key Left_Alt+2 12
++5 key T
++5 key Left 8
++15 shot Tb11m1mw_8.ppm
++1 quit
