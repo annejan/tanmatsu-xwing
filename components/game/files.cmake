@@ -18,6 +18,6 @@ if(NOT prepared EQUAL 0)
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${COMPONENT}/prepare.py ${ENGINE}/CMakeLists.txt)
 include(${GEN}/engine.cmake)
-set(PORT_SOURCES port/sw_aeron.c port/sw_files.c port/sw_game_${GAME}.c port/sw_input.c port/sw_opl.cpp port/sw_page.c port/sw_script.c
+set(PORT_SOURCES port/sw_aeron.c port/sw_files.c port/sw_game_${GAME}.c port/sw_input.c port/sw_opl.cpp port/sw_pad.c port/sw_page.c port/sw_script.c
     port/sw_sdl.c port/sw_settings.c port/sw_stubs.c opl/dosbox/dbopl.cpp)
 list(TRANSFORM PORT_SOURCES PREPEND ${COMPONENT}/)

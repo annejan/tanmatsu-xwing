@@ -112,6 +112,11 @@ static void page_closes(void) {
     sw_page_close();
 }
 
+bool sw_engine_has_way_back(void) {
+    const int scene = XwFrontend_IsActive() ? shellext_Get_Cur_Scene() : 0;
+    return scene >= XW_SCENE_INFLIGHT_MAP && scene <= XW_SCENE_INFLIGHT_OPTIONS;
+}
+
 /// Escape, where the player types no name; Start on a controller in the menus.
 static bool page_wanted(void) {
     const AeronInputSnapshot* in = &g_aeron.input;
@@ -120,8 +125,7 @@ static bool page_wanted(void) {
     if (key >= 0 && !XwInput_KeyBlocked(key)) {
         XwInput_SuppressKey(key);
         // The map, the briefing and the damage in flight have one way out.
-        const int scene = XwFrontend_IsActive() ? shellext_Get_Cur_Scene() : 0;
-        if (scene >= XW_SCENE_INFLIGHT_MAP && scene <= XW_SCENE_INFLIGHT_OPTIONS) {
+        if (sw_engine_has_way_back()) {
             sw_input_click(580, 460);
             return false;
         }

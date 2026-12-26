@@ -1,0 +1,90 @@
+0 step 33333
+0 remove user/SCOUT.PLT
+30 type SCOUT
++20 key Return
++120 mouse 34 264
++5 click
++80 mouse 292 137
++30 click
++90 click
++60 click
++60 click
++190 mouse 606 264
++20 click
++150 mouse 606 264
++20 click
++90 mouse 590 264
++20 click
++60 click
++60 click
++30 mission T5M18WB
++30 click
++60 label flight
++10 shot k00.ppm
++4 pad 0 0.6 0 0 0 0
++20 pad 0 0 0 0 0 0
++2 shot k01.ppm
++4 pad 0 0 -0.6 0 0 0
++20 pad 0 0 0 0 1 0
++15 pad 0 0 0 0 0 0
++2 shot k02.ppm
++4 pad 2 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++14 shot k03.ppm
++4 pad 1 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++14 shot k04.ppm
++4 pad 4 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++14 shot k05.ppm
++4 pad 8 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++14 shot k06.ppm
++4 pad 4000 0 0 0 0 0
++10 shot k07.ppm
++4 pad 0 0 0 0 0 0
++10 shot k08.ppm
++4 pad 10 0 0 0 0 0
++4 pad 810 0 0 0 0 0
++4 pad 10 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++4 pad 10 0 0 0 0 0
++4 pad 4010 0 0 0 0 0
++4 pad 10 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++4 pad 10 0 0 0 0 0
++4 pad 11 0 0 0 0 0
++4 pad 10 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++14 shot k09.ppm
++4 pad 200 0 0 0 0 0
++40 pad 0 0 0 0 0 0
++5 shot k10.ppm
++4 pad 400 0 0 0 0 0
++60 pad 0 0 0 0 0 0
++5 shot k11.ppm
++4 pad 0 0 0 0 0 0.8
++2 move 60 0
++5 key X
++20 pad 0 0 0 0 0 0
++2 shot k12.ppm
++2 pad out
++20 fire 10
++20 shot k13.ppm
++4 pad 40 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++14 shot k14.ppm
++4 pad 1000 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++4 pad 2000 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++4 pad 40 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++14 shot k15.ppm
++4 pad 10 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++14 shot k16.ppm
++4 pad 2 0 0 0 0 0
++4 pad 0 0 0 0 0 0
++60 shot k17.ppm
++1 quit

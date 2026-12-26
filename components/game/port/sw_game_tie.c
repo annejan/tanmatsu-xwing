@@ -38,6 +38,8 @@ static bool in_flight(void) {
     const TieSnapshot* s = TieSnapshot_Current();
     return s != NULL && s->scene_kind == TIE_SCENE_FLIGHT;
 }
+// The map, the goals, the damage and so on: Escape leaves them.
+bool sw_engine_has_way_back(void) { return in_flight() && TieSnapshot_Current()->flight_screen != TIE_FLIGHT_SCREEN_NORMAL; }
 bool sw_engine_flying(void) { return in_flight() && !sw_page_is_open(); }
 
 bool TieAudioOutput_Start(int rate, int channels, TieAudioRenderFunc render, void* user) {
@@ -135,9 +137,13 @@ static void hotkeys(const AeronInputSnapshot* in, int32_t delta) {
     }
     // Outside a flight Escape is the game's own key.
     const bool start = (in->controllers[0].gamepad_pressed_buttons & (1u << AERON_GAMEPAD_BUTTON_START)) != 0;
+    if (sw_engine_has_way_back()) {
+        if (shortcut(in, TIE_KEYBOARD_SHORTCUT_SETTINGS)) { TieInput_EnqueueKey(27); }
+        return;
+    }
     if (in_flight() ? shortcut(in, TIE_KEYBOARD_SHORTCUT_SETTINGS) : start) {
         page_opens();
-    } else if (shortcut(in, TIE_KEYBOARD_SHORTCUT_PAUSE) || (in_flight() && start)) {
+    } else if (shortcut(in, TIE_KEYBOARD_SHORTCUT_PAUSE)) {
         paused = !paused;
         TieInput_ResetThrottle();
     }

@@ -31,6 +31,20 @@ void sw_input_click(int x, int y);
 /// What the player did on the settings page since the last frame.
 sw_menu_keys_t sw_input_menu(int32_t delta_us);
 
+// sw_pad.c
+/// The controller's buttons: sends the games' keys, returns the buttons that
+/// the menus see. Once in each frame.
+uint32_t sw_pad_frame(uint32_t buttons, bool flying);
+/// A stick with a dead zone, soft near the middle.
+float sw_pad_curve(float v);
+/// What is held now does nothing until it is let go.
+void  sw_pad_ignore_held(void);
+/// The press that closed the settings page is not one for the game.
+void  sw_input_page_closed(void);
+void  sw_input_key_event(int key, bool down);
+/// This screen can be left with Escape.
+bool sw_engine_has_way_back(void);
+
 // sw_script.c
 void sw_script_frame(int32_t delta_us);
 /// Script commands of one game. True: known.

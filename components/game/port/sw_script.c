@@ -98,7 +98,7 @@ static int key_of(char* name) {
 static void command(char* l) {
     char  a[64] = "";
     int   x, y, n = 3;
-    float fx, fy;
+    
     if (sscanf(l, "key %63s %d", a, &n) >= 1) {
         char* plus = strchr(a + 1, '+');
         if (plus != NULL) {
@@ -129,9 +129,11 @@ static void command(char* l) {
     } else if (strcmp(l, "click") == 0) {
         sw_input_mouse(0, 0, 0, 1);
         click_down = true;
-    } else if (sscanf(l, "pad %x %f %f", (unsigned*)&n, &fx, &fy) == 3) {
-        const sw_pad_t pad = {.lx = fx, .ly = fy, .buttons = (uint32_t)n};
-        sw_input_pad(&pad);
+    } else if (strcmp(l, "pad out") == 0) {
+        sw_input_pad(NULL);
+    } else if (strncmp(l, "pad ", 4) == 0) {  // buttons, left stick, left and right trigger, right stick sideways
+        sw_pad_t p = {0};
+        if (sscanf(l + 4, "%x %f %f %f %f %f", (unsigned*)&p.buttons, &p.lx, &p.ly, &p.lt, &p.rt, &p.rx) >= 1) { sw_input_pad(&p); }
     } else if (sscanf(l, "shot %63s", a) == 1) {
         snprintf(sw_shot_path, sizeof(sw_shot_path), "%s/%s", folder, a);
     } else if (strncmp(l, "step ", 5) == 0) {

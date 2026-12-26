@@ -210,6 +210,11 @@ for path in embedded:
             if text.count(old) != n:
                 sys.exit(f"{path}: {old!r} is not in it")
             text = text.replace(old, new)
+    if path.endswith("/config.yaml"):
+        # The port has the dead zone and the curve itself (sw_pad.c).
+        if text.count("deadzone: 0.08") != 3:
+            sys.exit(f"{path}: the dead zones are not as they were")
+        text = text.replace("deadzone: 0.08", "deadzone: 0.02")
     data = text.encode("utf-8", "surrogateescape")
     # Comments and empty lines are of no use on the badge.
     data = b"\n".join(l for l in data.split(b"\n") if l.strip() and not l.strip().startswith(b"#")) + b"\n"

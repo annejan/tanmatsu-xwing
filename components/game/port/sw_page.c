@@ -23,7 +23,7 @@ void sw_page_open(const char* name, const sw_item_t* list, int n) {
     generation++;
 }
 
-void sw_page_close(void) {
+void sw_page_close(void) { sw_input_page_closed(); 
     open = false;
     generation++;
 }

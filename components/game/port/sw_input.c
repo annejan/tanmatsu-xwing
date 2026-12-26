@@ -96,6 +96,8 @@ static void key_event(int key, bool down, bool repeat) {
     }
 }
 
+void sw_input_key_event(int key, bool down) { key_event(key, down, false); }
+
 void sw_input_key(int key, bool down) {
     if (key >= KEY_RIGHT && key <= KEY_UP) {
         arrows[key - KEY_RIGHT] = down;
@@ -208,18 +210,19 @@ static void set_controller(AeronInputSnapshot* in, float seconds) {
         c->gamepad_available_axes    = (1u << AERON_GAMEPAD_AXIS_COUNT) - 1;
         c->gamepad_available_buttons = (1u << 15) - 1;
     }
+    const uint32_t seen = sw_pad_frame(pad.buttons, flying);
     steer(0, flying ? arrows[0] - arrows[1] : 0, seconds);
     steer(1, flying ? (arrows[2] - arrows[3]) * (sw_settings.invert ? -1 : 1) : 0, seconds);
-    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTX]         = axis(stick[0] + mouse_stick[0] + pad.lx);
-    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTY]         = axis(stick[1] + (pad.ly + mouse_stick[1]) * (sw_settings.invert ? -1.0f : 1.0f));
-    c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHTX]        = axis(pad.rx);
-    c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHTY]        = axis(pad.ry);
-    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFT_TRIGGER]  = axis(pad.lt);
-    c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHT_TRIGGER] = axis(pad.rt);
-    uint32_t now = pad.buttons;
+    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTX]         = axis(stick[0] + mouse_stick[0] + sw_pad_curve(pad.lx));
+    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTY]         = axis(stick[1] + (sw_pad_curve(pad.ly) + mouse_stick[1]) * (sw_settings.invert ? -1.0f : 1.0f));
+    c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHTX]        = axis(sw_pad_curve(pad.rx));
+    c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHTY]        = 0;
+    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFT_TRIGGER]  = 0;
+    c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHT_TRIGGER] = 0;
+    uint32_t now = seen;
     if (flying) {
-        now |= (triggers[0] || (mouse_buttons & AERON_MOUSE_BUTTON_LEFT) ? PAD(SOUTH) : 0) |
-               (triggers[1] || (mouse_buttons & AERON_MOUSE_BUTTON_RIGHT) ? PAD(EAST) : 0) |
+        now |= (triggers[0] || pad.rt > 0.4f || (mouse_buttons & AERON_MOUSE_BUTTON_LEFT) ? PAD(SOUTH) : 0) |
+               (triggers[1] || pad.lt > 0.4f || (mouse_buttons & AERON_MOUSE_BUTTON_RIGHT) ? PAD(EAST) : 0) |
                (mouse_buttons & AERON_MOUSE_BUTTON_MIDDLE ? PAD(NORTH) : 0);
         const float keep = 1 - seconds * 2.5f;
         mouse_stick[0] *= keep;
@@ -249,8 +252,10 @@ void sw_input_frame(AeronInputSnapshot* in, int32_t delta_us) {
     }
     uint32_t buttons = mouse_buttons;
     if (!flying) {
-        const int x = arrows[0] - arrows[1], y = arrows[2] - arrows[3];
-        const float px = fabsf(pad.lx) > 0.2f ? pad.lx : 0, py = fabsf(pad.ly) > 0.2f ? pad.ly : 0;
+        const uint32_t b = pad.buttons;
+        const int x = arrows[0] - arrows[1] + (b & PAD(DPAD_RIGHT) ? 1 : 0) - (b & PAD(DPAD_LEFT) ? 1 : 0);
+        const int y = arrows[2] - arrows[3] + (b & PAD(DPAD_DOWN) ? 1 : 0) - (b & PAD(DPAD_UP) ? 1 : 0);
+        const float px = sw_pad_curve(pad.lx), py = sw_pad_curve(pad.ly);
         if (x != 0 || y != 0 || px != 0 || py != 0) {
             const float unit = (float)g_aeron.logical_width;
             pointer_speed += seconds * 0.9f * unit;
@@ -260,8 +265,8 @@ void sw_input_frame(AeronInputSnapshot* in, int32_t delta_us) {
         } else {
             pointer_speed = 0;
         }
-        buttons |= (triggers[0] || (pad.buttons & PAD(SOUTH)) ? AERON_MOUSE_BUTTON_LEFT : 0) |
-                   (triggers[1] || (pad.buttons & PAD(EAST)) ? AERON_MOUSE_BUTTON_RIGHT : 0);
+        buttons |= (triggers[0] || (b & PAD(SOUTH)) != 0 || pad.rt > 0.4f ? AERON_MOUSE_BUTTON_LEFT : 0) |
+                   (triggers[1] || pad.lt > 0.4f ? AERON_MOUSE_BUTTON_RIGHT : 0);
     }
     if (click_frames > 0) {  // first a few frames above it, then the button
         if (--click_frames < 3) { buttons |= AERON_MOUSE_BUTTON_LEFT; }
@@ -298,4 +303,10 @@ sw_menu_keys_t sw_input_menu(int32_t delta_us) {
             (in->mouse.pressed_buttons & AERON_MOUSE_BUTTON_LEFT) != 0;
     k.back = in->key_pressed[AERON_KEY_ESCAPE] || (pressed & (PAD(EAST) | PAD(BACK) | PAD(START))) != 0;
     return k;
+}
+
+void sw_input_page_closed(void) {
+    AeronControllerSnapshot* c = &g_aeron.input.controllers[0];
+    sw_pad_ignore_held();
+    c->gamepad_buttons = c->gamepad_pressed_buttons = 0;
 }
