@@ -74,4 +74,5 @@
 +5 key T
 +5 key Left 8
 +15 shot Tb11m1mw_8.ppm
++1 label mission
 +1 quit

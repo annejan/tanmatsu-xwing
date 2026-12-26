@@ -179,6 +179,10 @@ bool sw_engine_run(const char* folder, char* error, size_t size) {
         snprintf(error, size, "Not enough memory.");
         return false;
     }
+    if (sw_files_count() == 0) {
+        snprintf(error, size, "There is no game data in %s. Copy game.gog and game.ins of the CD-ROM edition of TIE Fighter into it.", folder);
+        return false;
+    }
     for (size_t i = 0; i < sizeof(sw_embedded) / sizeof(sw_embedded[0]); i++) {
         snprintf(path, sizeof(path), "/app/%s", sw_embedded[i].path);
         sw_files_embed(path, sw_embedded[i].text, strlen(sw_embedded[i].text));
