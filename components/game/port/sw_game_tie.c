@@ -179,7 +179,10 @@ bool sw_engine_run(const char* folder, char* error, size_t size) {
         snprintf(error, size, "Not enough memory.");
         return false;
     }
-    if (sw_files_count() == 0) {
+    snprintf(path, sizeof(path), "%s/game.gog", folder);
+    FILE* image = fopen(path, "rb");
+    if (image != NULL) { fclose(image); }
+    if (image == NULL && sw_files_count() < 20) {  // the game lies not loose in the folder either
         snprintf(error, size, "There is no game data in %s. Copy game.gog and game.ins of the CD-ROM edition of TIE Fighter into it.", folder);
         return false;
     }
