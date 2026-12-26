@@ -1,0 +1,6 @@
+[submodule "OpenXW"]
+	path = OpenXW
+	url = https://github.com/elyosh/OpenXW
+[submodule "OpenTIE"]
+	path = OpenTIE
+	url = https://github.com/elyosh/OpenTIE

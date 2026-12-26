@@ -1,0 +1,6 @@
+version: 1
+startup: {skip_intro: true}
+frontend: {version: xw94}
+flight: {version: xw94, update_rate: native}
+music: {arrangement: adlb, backend: adlib}
+input: {mouse_flight: false}

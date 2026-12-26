@@ -1,0 +1,4 @@
+gamedata/
+build*/
+out/
+*.log
