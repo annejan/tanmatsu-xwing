@@ -12,7 +12,7 @@ cm = open(f"{E}/CMakeLists.txt").read()
 def lst(name, text=cm):
     m = re.search(r"set\(%s\s(.*?)\)" % name, text, re.S)
     return [s for s in re.findall(r"[\w./-]+\.c\b", re.sub(r"#.*", "", m.group(1)))]
-out = f"{top}/out/{game}{arch}" + ("p" if os.environ.get("PATCH") else "")
+out = f"{top}/out/{game}{arch}" + ("p" if os.environ.get("PATCH") else "") + ("d" if os.environ.get("DBOPL") else "")
 objs = {}
 def add(group, files, flags=""):
     for f in files:
@@ -26,7 +26,7 @@ if os.environ.get("PATCH"):
 opt = os.environ.get("OPT", "-O2")
 if arch == "rv32":
     tc = os.path.expanduser("~/.espressif/tools/riscv32-esp-elf/esp-14.2.0_20241119/riscv32-esp-elf/bin/riscv32-esp-elf-")
-    base = f"{opt} -march=rv32imafc_zicsr_zifencei -mabi=ilp32f -ffunction-sections -fdata-sections -I{top}/pc/rv32inc"
+    base = f"{opt} -march=rv32imafc_zicsr_zifencei -mabi=ilp32f -U__INT32_TYPE__ -D__INT32_TYPE__=int -U__UINT32_TYPE__ '-D__UINT32_TYPE__=unsigned int' -ffunction-sections -fdata-sections -I{top}/out/rv32inc -D_GNU_SOURCE"
 else:
     tc = ""
     base = f"-m{arch} {opt} -g -fno-omit-frame-pointer -ffunction-sections -fdata-sections" + (" -msse2 -mfpmath=sse -D_FILE_OFFSET_BITS=64" if arch == "32" else "")
@@ -42,6 +42,6 @@ for g, fl in objs.items():
 if arch == "rv32":
     print("build all: phony " + " ".join(alls))
 else:
-    libs = {"64": "-lSDL3 -lm -lpthread", "32": "/usr/lib/libSDL3.so.0 -lm -lpthread"}[arch]
+    libs = {"64": "-lSDL3 -lm -lpthread -lstdc++", "32": "/usr/lib/libSDL3.so.0 -lm -lpthread -lstdc++"}[arch]
     print(f"build {out}/{game}: link {' '.join(alls)}\n  libs = {libs}\nbuild all: phony {out}/{game}")
 print("default all")

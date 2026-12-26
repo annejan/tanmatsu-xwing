@@ -1,0 +1,25 @@
+30 type SCOUT
++20 key Return
++120 shot out/shots/c0.ppm
++1 mouse 34 264
++5 click
++80 mouse 115 180
++30 click
++90 shot out/shots/c1.ppm
++2 click
++90 shot out/shots/c2.ppm
++2 click
++90 shot out/shots/c3.ppm
++2 click
++60 shot out/shots/c4.ppm
++60 shot out/shots/c5.ppm
++1 mouse 606 264
++20 click
++90 shot out/shots/c6.ppm
++2 click
++90 shot out/shots/c7.ppm
++2 click
++90 shot out/shots/c8.ppm
++2 click
++60 shot out/shots/c9.ppm
++1 quit

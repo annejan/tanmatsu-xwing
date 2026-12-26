@@ -1,0 +1,16 @@
+0 label start
++30 click
++60 click
++60 click
++40 click
++80 click
++80 click
++150 key S
++6 key C
++6 key O
++6 key U
++6 key T
++20 shot out/shots/tv00.ppm
++6 key Return
++80 shot out/shots/tv01.ppm
++10 label menus

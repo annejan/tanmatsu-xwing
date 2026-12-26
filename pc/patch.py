@@ -21,3 +21,4 @@ patch("src/xw_dos94/render/sweep_visibility.c", [
     ("\tActiveMesh* state = &v->mesh[id];", "\tActiveMesh* state = &v->mesh[id];\n\tif (!v->isTouched[id]) { v->isTouched[id] = true; v->touched[v->numTouched++] = id; }")])
 # sound at 22050 Hz, no upsampling filter
 patch("src/xw_dos94/audio/gamesnd.c", [("outputSampleRate = 44100", "outputSampleRate = 22050"), ("Output_Start(44100", "Output_Start(22050")])
+patch("src/tie_runtime/audio/imuse_session.c", [("TIE_IMUSE_AUDIO_RATE = 44100", "TIE_IMUSE_AUDIO_RATE = 22050")])
