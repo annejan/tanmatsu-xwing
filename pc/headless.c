@@ -137,7 +137,7 @@ int hl_script(void) {
 		} else if (!strncmp(l, "type ", 5)) {
 			snprintf(in->text, sizeof in->text, "%s", l + 5); in->text_length = strlen(in->text);
 			for (char* c = l + 5; *c; ++c) { char s[2] = { *c, 0 }; hold(s, 2); }
-		} else if (sscanf(l, "mouse %d %d", &x, &y) == 2) { Aeron_WarpMouseLogical(x, y); in->mouse.inside_content = 1;
+		} else if (sscanf(l, "mouse %d %d", &x, &y) == 2) { Aeron_WarpMouseLogical(x * g_aeron.logical_height / 480, y * g_aeron.logical_height / 480); in->mouse.inside_content = 1;
 		} else if (sscanf(l, "move %d %d", &x, &y) == 2) { in->mouse.relative_x = x; in->mouse.relative_y = y;
 		} else if (!strcmp(l, "click")) { in->mouse.buttons |= 1; in->mouse.pressed_buttons |= 1; up = 1;
 		} else if (sscanf(l, "shot %127s", shot) == 1) {
@@ -169,12 +169,13 @@ static int texel(const AeronPixelLayerDesc* l, int x, int y, uint8_t* o) {
 uint64_t hl_picture = 14695981039346656037ull; /* FNV-1a over every 8-bit layer of every frame */
 static void hash(const uint8_t* p, size_t n) { while (n--) hl_picture = (hl_picture ^ *p++) * 1099511628211ull; }
 int hl_present(void) {
-	for (int i = 0; i < g_aeron.render_layer_count; ++i) if (layer[i].frame.width == 320) hash(layer[i].frame.pixels, 320 * layer[i].frame.height);
+	for (int i = 0; i < g_aeron.render_layer_count; ++i) if (layer[i].frame.bpp == 8 || layer[i].frame.width == 320) hash(layer[i].frame.pixels, (size_t)layer[i].frame.width * layer[i].frame.height);
 	if (!shot[0]) return 1;
 	memset(screen, 0, sizeof screen);
-	int off = (g_aeron.logical_width - 640) / 2;
+	int H = g_aeron.logical_height, off = (g_aeron.logical_width * 480 / H - 640) / 2;
 	for (int i = 0; i < g_aeron.render_layer_count; ++i) {
 		const AeronPixelLayerDesc* l = &layer[i]; AeronRectI r = l->logical_rect;
+		r.x = r.x * 480 / H; r.y = r.y * 480 / H; r.width = r.width * 480 / H; r.height = r.height * 480 / H;
 		for (int y = 0; y < r.height; ++y) for (int x = 0; x < r.width; ++x) {
 			int X = r.x + x - off, Y = r.y + y; uint8_t c[3];
 			if (X < 0 || Y < 0 || X >= 640 || Y >= 480) continue;

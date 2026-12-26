@@ -1,0 +1,5 @@
+version: 6
+audio: {midi_backend: fm4_opl3, music: imuse, sb16_filter: false}
+frontend: {version: tie95}
+flight: {version: tie95, update_rate: tie95, player_engine_sound: false}
+input: {mouse_flight: false}
