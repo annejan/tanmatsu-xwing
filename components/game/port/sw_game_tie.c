@@ -143,6 +143,33 @@ static void hotkeys(const AeronInputSnapshot* in, int32_t delta) {
     }
 }
 
+// The engine leaves the pointer of the menus to its host. This one is our own.
+static void draw_pointer(void) {
+    enum { WIDTH = 9, HEIGHT = 13 };
+    static const char    shape[HEIGHT][WIDTH + 1] = {
+        "##       ", "#.#      ", "#..#     ", "#...#    ", "#....#   ", "#.....#  ", "#......# ",
+        "#.......#", "#....####", "#..#.#   ", "#.# #.#  ", "##  #.#  ", "     ##  "};
+    static uint8_t       pixels[HEIGHT][WIDTH][4];
+    const TieSnapshot*   s = TieSnapshot_Current();
+    const TieFramebuffer* f = TieClassicFramebuffer_Current();
+    if (s == NULL || f == NULL || s->scene_kind == TIE_SCENE_FLIGHT || !s->cursor.visible || s->cursor.kind == TIE_CURSOR_NONE) { return; }
+    for (int y = 0; y < HEIGHT; y++) {
+        for (int x = 0; x < WIDTH; x++) {
+            const char c = shape[y][x];
+            memset(pixels[y][x], c == '.' ? 255 : 0, 3);
+            pixels[y][x][3] = c == ' ' ? 0 : 255;
+        }
+    }
+    const AeronPixelLayerDesc layer = {
+        .frame        = {.pixels = pixels, .width = WIDTH, .height = HEIGHT, .pitch = WIDTH * 4, .bpp = 32,
+                         .format = AERON_PIXEL_FORMAT_RGBA8888, .generation = 1},
+        .logical_rect = {s->cursor.x * g_aeron.logical_width / f->width, s->cursor.y * g_aeron.logical_height / f->height,
+                         WIDTH * g_aeron.logical_width / f->width, HEIGHT * g_aeron.logical_height / f->height},
+        .blend_mode   = AERON_LAYER_BLEND_PREMULTIPLIED,
+    };
+    Aeron_SubmitPixelLayer(&layer);
+}
+
 // ---- the game ----
 
 bool sw_engine_run(const char* folder, char* error, size_t size) {
@@ -219,8 +246,11 @@ bool sw_engine_run(const char* folder, char* error, size_t size) {
         if (TieRuntime_FlightResourceReleaseRequested()) { TieRuntime_CompleteFlightResourceRelease(); }
         if (TieRuntime_ConsumeSettingsMenuRequest() && !page) { page_opens(); }
         TieClassicLayer_SyncInputExtent();
+        const TieSnapshot* shown = TieSnapshot_Current();
+        if (shown != NULL) { TieInput_UpdateCursor(false, shown->cursor.x, shown->cursor.y); }
         if (TieClassicDisplay_OutputKind() == TIE_CLASSIC_OUTPUT_INDEXED_FRAMEBUFFER) {
             TieClassicLayer_Submit(TieClassicFramebuffer_Current());
+            draw_pointer();
         }
         const bool now = in_flight();
         if (!now) {
