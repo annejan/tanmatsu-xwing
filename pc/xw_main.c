@@ -19,6 +19,7 @@ bool XwAudioOutput_Start(int rate, int channels, XwAudioRenderFunc render, void*
 }
 void XwAudioOutput_Stop(void) { hl_render = NULL; }
 
+extern uint64_t hl_picture, hl_set_bytes, hl_copy_bytes;
 int xw_hook(const char*);
 int main(int argc, char** argv) {
 	if (argc < 5) { fprintf(stderr, "usage: xw <data94> <resources> <userdir> <script> [csv]\n"); return 2; }
@@ -54,5 +55,6 @@ int main(int argc, char** argv) {
 		hl_present();
 	}
 	if (csv) fclose(csv);
+	printf("[pictures] %016llx; memset %.1f MB, memcpy %.1f MB\n", (unsigned long long)hl_picture, hl_set_bytes / 1e6, hl_copy_bytes / 1e6);
 	return XwPort_GetExitCode();
 }

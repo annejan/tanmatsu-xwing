@@ -166,7 +166,10 @@ static int texel(const AeronPixelLayerDesc* l, int x, int y, uint8_t* o) {
 		default: return 0;
 	}
 }
+uint64_t hl_picture = 14695981039346656037ull; /* FNV-1a over every 8-bit layer of every frame */
+static void hash(const uint8_t* p, size_t n) { while (n--) hl_picture = (hl_picture ^ *p++) * 1099511628211ull; }
 int hl_present(void) {
+	for (int i = 0; i < g_aeron.render_layer_count; ++i) if (layer[i].frame.width == 320) hash(layer[i].frame.pixels, 320 * layer[i].frame.height);
 	if (!shot[0]) return 1;
 	memset(screen, 0, sizeof screen);
 	int off = (g_aeron.logical_width - 640) / 2;
