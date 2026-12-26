@@ -20,7 +20,6 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
-#include "tpk_audio.h"
 
 // The BSP's PC scancodes (set 1) to SDL2 scancodes.
 static const struct {
@@ -206,8 +205,8 @@ static void on_navigation(const bsp_input_event_args_navigation_t* nav) {
         case BSP_INPUT_NAVIGATION_KEY_VOLUME_UP:
         case BSP_INPUT_NAVIGATION_KEY_VOLUME_DOWN:
             if (nav->state) {
-                tpk_audio_set_volume(tpk_audio_get_volume() + (nav->key == BSP_INPUT_NAVIGATION_KEY_VOLUME_UP ? 5 : -5));
-                sw_settings.volume = tpk_audio_get_volume();
+                const int v        = sw_settings.volume + (nav->key == BSP_INPUT_NAVIGATION_KEY_VOLUME_UP ? 5 : -5);
+                sw_settings.volume = v < 0 ? 0 : v > 100 ? 100 : v;
                 sw_settings_changed();
             }
             break;

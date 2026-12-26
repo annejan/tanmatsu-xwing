@@ -6,7 +6,7 @@
 #include "sw_internal.h"
 
 static char     path[160];
-static uint64_t changed_at;
+static volatile uint64_t changed_at;
 
 static const struct { const char* name; int* value; int least, most; } items[] = {
     {"volume", &sw_settings.volume, 0, 100},
@@ -33,6 +33,10 @@ void sw_settings_load(const char* folder) {
 }
 
 void sw_settings_changed(void) { changed_at = sw_time_us(); }
+
+void sw_settings_tick(void) {
+    if (changed_at != 0 && sw_time_us() - changed_at > 2000000) { sw_settings_flush(); }
+}
 
 void sw_settings_flush(void) {
     if (changed_at == 0 || path[0] == 0) { return; }

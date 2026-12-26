@@ -22,6 +22,12 @@ extern bool     sw_hash_pictures;
 
 // sw_input.c
 void sw_input_frame(AeronInputSnapshot* input, int32_t delta_us);
+typedef struct {
+    int  dx, dy;
+    bool yes, back;
+} sw_menu_keys_t;
+/// What the player did on the settings page since the last frame.
+sw_menu_keys_t sw_input_menu(int32_t delta_us);
 
 // sw_script.c
 void sw_script_frame(int32_t delta_us);

@@ -77,7 +77,8 @@ typedef struct {
 } sw_settings_t;
 extern sw_settings_t sw_settings;
 void sw_settings_load(const char* folder);
-void sw_settings_changed(void);  // written a moment later
+void sw_settings_changed(void);  // written a moment later, by:
+void sw_settings_tick(void);     // once in each frame
 void sw_settings_flush(void);
 
 #ifdef __cplusplus

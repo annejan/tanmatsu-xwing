@@ -20,6 +20,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/idf_additions.h"
 #include "freertos/task.h"
+#include "tpk_audio.h"
 #include "tpk_crashlog.h"
 #include "tpk_display.h"
 #include "tpk_profiler.h"
@@ -138,7 +139,15 @@ void sw_platform_input(void) {
     sw_usb_pump();
 }
 
-void sw_platform_frame(void) { tpk_crashlog_progress(); }
+void sw_platform_frame(void) {
+    static int volume = -1;
+    if (volume != sw_settings.volume) {  // the settings page or the volume keys
+        volume = sw_settings.volume;
+        tpk_audio_set_volume(volume);
+    }
+    sw_settings_tick();
+    tpk_crashlog_progress();
+}
 
 void sw_platform_fatal(const char* message) {
     ESP_LOGE(TAG, "%s", message);

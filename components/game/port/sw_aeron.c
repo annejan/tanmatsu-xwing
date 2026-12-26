@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "sw_internal.h"
+#include "sw_page.h"
 
 AeronRuntime g_aeron;
 sw_settings_t sw_settings = {.volume = 70, .sensitivity = 100, .invert = 0};
@@ -169,7 +170,7 @@ static void write_shot(const uint16_t* picture, int w, int h) {
 }
 
 static void show(void) {
-    static struct { uint32_t generation; const void* pixels; int count, x, y; } before;
+    static struct { uint32_t generation; const void* pixels; int count, x, y; unsigned page; } before;
     const AeronPixelLayerDesc* base = NULL;
     const AeronPixelLayerDesc* top  = NULL;
     const int                  n    = g_aeron.render_layer_count;
@@ -188,12 +189,13 @@ static void show(void) {
         for (int i = 0; i < base->frame.width * base->frame.height; i++) { sw_picture_hash = (sw_picture_hash ^ p[i]) * 1099511628211ull; }
     }
     if (sw_shot_path[0] == 0 && base->frame.generation == before.generation && base->frame.pixels == before.pixels &&
-        n == before.count && (top == NULL || (top->logical_rect.x == before.x && top->logical_rect.y == before.y))) {
+        n == before.count && before.page == sw_page_generation() && (top == NULL || (top->logical_rect.x == before.x && top->logical_rect.y == before.y))) {
         return;
     }
     before.generation = base->frame.generation;
     before.pixels     = base->frame.pixels;
     before.count      = n;
+    before.page       = sw_page_generation();
     before.x          = top != NULL ? top->logical_rect.x : 0;
     before.y          = top != NULL ? top->logical_rect.y : 0;
 
@@ -208,6 +210,7 @@ static void show(void) {
         for (int y = 0; y < h; y++) { convert(picture + y * w, (const uint8_t*)base->frame.pixels + (size_t)y * base->frame.pitch, (uint32_t)w, lut); }
     }
     if (top != NULL) { overlay(picture, w, h, top); }
+    sw_page_draw(picture, w, h);
     if (sw_shot_path[0] != 0) { write_shot(picture, w, h); }
     sw_video_show(picture, w, h);
     stats.shown++;

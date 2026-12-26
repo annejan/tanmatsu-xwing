@@ -195,7 +195,7 @@ for path in embedded:
     if XW and path.endswith("/config.yaml"):
         # The 1994 version, its AdLib music and its own pace.
         for old, new in (("  version: xw98", "  version: xw94"), ("update_rate: unlocked", "update_rate: native"),
-                         ("arrangement: windows", "arrangement: adlb")):
+                         ("arrangement: windows", "arrangement: adlb"), ("mouse_flight: true", "mouse_flight: false")):
             if old not in text:
                 sys.exit(f"{path}: {old!r} is not in it")
             text = text.replace(old, new)

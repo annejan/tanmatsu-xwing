@@ -24,6 +24,7 @@ static sw_pad_t pad;
 static int      repeat_key;
 static int32_t  repeat_in;
 static uint32_t mouse_buttons;
+static float    mouse_stick[2];
 
 // ---- names of keys, as SDL has them; the settings use them ----
 
@@ -118,6 +119,8 @@ void sw_input_release_all(void) {
     repeat_key = 0;
 }
 
+static float clamp(float v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
+
 // ---- mouse ----
 
 static void set_buttons(uint32_t now) {
@@ -148,8 +151,9 @@ static void move_pointer(float dx, float dy) {
 void sw_input_mouse(int dx, int dy, int wheel, uint32_t buttons) {
     AeronMouseSnapshot* m = &g_aeron.input.mouse;
     const float scale = (float)sw_settings.sensitivity / 100.0f;
-    m->relative_x += (float)dx * scale;
-    m->relative_y += (float)dy * scale * (sw_settings.invert ? -1.0f : 1.0f);
+    // In flight the mouse is a stick that goes back to the centre.
+    mouse_stick[0] = clamp(mouse_stick[0] + (float)dx * scale * 0.006f);
+    mouse_stick[1] = clamp(mouse_stick[1] + (float)dy * scale * 0.006f);
     m->wheel_y += wheel;
     if (!flying) { move_pointer((float)dx * (float)g_aeron.logical_width / 640.0f, (float)dy * (float)g_aeron.logical_width / 640.0f); }
     mouse_buttons = buttons;
@@ -165,7 +169,6 @@ void sw_input_pad(const sw_pad_t* now) {
     }
 }
 
-static float clamp(float v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
 static int16_t axis(float v) { return (int16_t)lrintf(clamp(v) * 32767.0f); }
 
 /// From the arrows: full in a third of a second, back in a sixth, and at once
@@ -201,14 +204,23 @@ static void set_controller(AeronInputSnapshot* in, float seconds) {
     }
     steer(0, flying ? arrows[0] - arrows[1] : 0, seconds);
     steer(1, flying ? (arrows[2] - arrows[3]) * (sw_settings.invert ? -1 : 1) : 0, seconds);
-    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTX]         = axis(stick[0] + pad.lx);
-    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTY]         = axis(stick[1] + pad.ly);
+    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTX]         = axis(stick[0] + mouse_stick[0] + pad.lx);
+    c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTY]         = axis(stick[1] + (pad.ly + mouse_stick[1]) * (sw_settings.invert ? -1.0f : 1.0f));
     c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHTX]        = axis(pad.rx);
     c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHTY]        = axis(pad.ry);
     c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFT_TRIGGER]  = axis(pad.lt);
     c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHT_TRIGGER] = axis(pad.rt);
     uint32_t now = pad.buttons;
-    if (flying) { now |= (triggers[0] ? PAD(SOUTH) : 0) | (triggers[1] ? PAD(EAST) : 0); }
+    if (flying) {
+        now |= (triggers[0] || (mouse_buttons & AERON_MOUSE_BUTTON_LEFT) ? PAD(SOUTH) : 0) |
+               (triggers[1] || (mouse_buttons & AERON_MOUSE_BUTTON_RIGHT) ? PAD(EAST) : 0) |
+               (mouse_buttons & AERON_MOUSE_BUTTON_MIDDLE ? PAD(NORTH) : 0);
+        const float keep = 1 - seconds * 2.5f;
+        mouse_stick[0] *= keep;
+        mouse_stick[1] *= keep;
+    } else {
+        mouse_stick[0] = mouse_stick[1] = 0;
+    }
     c->gamepad_pressed_buttons  = now & ~c->gamepad_buttons;
     c->gamepad_released_buttons = c->gamepad_buttons & ~now;
     c->gamepad_buttons          = now;
@@ -245,7 +257,35 @@ void sw_input_frame(AeronInputSnapshot* in, int32_t delta_us) {
         buttons |= (triggers[0] || (pad.buttons & PAD(SOUTH)) ? AERON_MOUSE_BUTTON_LEFT : 0) |
                    (triggers[1] || (pad.buttons & PAD(EAST)) ? AERON_MOUSE_BUTTON_RIGHT : 0);
     }
-    set_buttons(buttons);
+    set_buttons(flying ? 0 : buttons);
     in->mouse.inside_content = 1;
     set_controller(in, seconds);
+}
+
+// ---- the settings page ----
+
+sw_menu_keys_t sw_input_menu(int32_t delta_us) {
+    static int32_t      wait;
+    static int          before_x, before_y;
+    AeronInputSnapshot* in = &g_aeron.input;
+    const uint32_t      b  = in->controllers[0].gamepad_buttons;
+    const int x = arrows[0] - arrows[1] + (b & PAD(DPAD_RIGHT) || pad.lx > 0.6f) - (b & PAD(DPAD_LEFT) || pad.lx < -0.6f);
+    const int y = arrows[2] - arrows[3] + (b & PAD(DPAD_DOWN) || pad.ly > 0.6f) - (b & PAD(DPAD_UP) || pad.ly < -0.6f);
+    sw_menu_keys_t k = {0};
+    if (x != before_x || y != before_y) {
+        wait = 350000;
+        k.dx = x;
+        k.dy = x != 0 ? 0 : y;
+    } else if ((x != 0 || y != 0) && (wait -= delta_us) <= 0) {
+        wait = 90000;
+        k.dx = x;
+        k.dy = x != 0 ? 0 : y;
+    }
+    before_x = x;
+    before_y = y;
+    const uint32_t pressed = in->controllers[0].gamepad_pressed_buttons;
+    k.yes  = in->key_pressed[AERON_KEY_RETURN] || in->key_pressed[AERON_KEY_SPACE] || (pressed & PAD(SOUTH)) != 0 ||
+            (in->mouse.pressed_buttons & AERON_MOUSE_BUTTON_LEFT) != 0;
+    k.back = in->key_pressed[AERON_KEY_ESCAPE] || (pressed & (PAD(EAST) | PAD(BACK) | PAD(START))) != 0;
+    return k;
 }

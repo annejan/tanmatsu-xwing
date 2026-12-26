@@ -1,0 +1,19 @@
+0 step 33333
+0 remove user/PLAYER.PLT
+20 shot a0.ppm
++10 type PLAYER
++20 shot a1.ppm
++10 key Return
++110 shot a2.ppm
++2 mouse 34 264
++5 click
++80 shot a3.ppm
++2 mouse 450 180
++10 shot a4.ppm
++5 click
++60 shot a5.ppm
++60 shot a6.ppm
++60 shot a7.ppm
++60 shot a8.ppm
++100 shot a9.ppm
++1 quit

@@ -5,12 +5,16 @@
 // src/xw_app/application.c, without its settings pages, window and GPU.
 #include "sw_embedded.h"
 #include "sw_internal.h"
+#include "sw_page.h"
 #include "xw/flight/shell_flight.h"
 #include "xw/frontend/shipext.h"
 #include "xw_app/installation.h"
 #include "xw_runtime/audio/output.h"
 #include "xw_runtime/config/config.h"
+#include "xw_runtime/config/preference_apply.h"
+#include "xw_runtime/input/capture.h"
 #include "xw_runtime/input/input_bridge.h"
+#include "xw_runtime/input/keyboard_mapping.h"
 #include "xw_runtime/runtime/flight_loading.h"
 #include "xw_runtime/runtime/flight_sim.h"
 #include "xw_runtime/runtime/port.h"
@@ -36,21 +40,95 @@ bool sw_game_command(const char* line) {
         strcpy(g_shellMissionName, line + 8);
         return true;
     }
+    int level;
+    if (sscanf(line, "level %d", &level) == 1) {  // in the training room
+        shipext_Set_Train_Level((int16_t)(level - 1));
+        return true;
+    }
     return false;
 }
 
-// The engine's own settings page is not here: Escape in flight pauses, and
-// the second time goes on.
-static bool page_open;
+// ---- the settings page, in place of OpenXW's ----
 
-static void settings_page(const AeronInputSnapshot* input) {
-    if (XwPort_ConsumeSettingsRequest()) {
-        page_open = !page_open;
-    } else if (page_open && (input->key_pressed[AERON_KEY_ESCAPE] || input->key_pressed[AERON_KEY_RETURN] ||
-                             input->mouse.pressed_buttons != 0)) {
-        page_open = false;
+static XwSettings draft;
+static int        music, effects, talk, scenes;
+
+static const char* const off_on[]    = {"off", "on"};
+static const char* const up_down[]   = {"normal", "swapped"};
+static const char* const armour[]    = {"normal", "never lost"};
+static const char* const ammo[]      = {"limited", "unlimited"};
+static const sw_item_t   page_lines[] = {
+    {.name = "Back to the game"},
+    {0},
+    {.name = "Speaker volume", .value = &sw_settings.volume, .most = 100, .step = 5},
+    {.name = "Music", .value = &music, .most = 16, .step = 1},
+    {.name = "Sound effects", .value = &effects, .most = 16, .step = 1},
+    {0},
+    {.name = "Steering", .value = &sw_settings.sensitivity, .least = 10, .most = 300, .step = 10},
+    {.name = "Up and down", .value = &sw_settings.invert, .most = 1, .step = 1, .words = up_down},
+    {0},
+    {.name = "Spacecraft", .value = &draft.player_invulnerable, .most = 1, .step = 1, .words = armour},
+    {.name = "Ammunition", .value = &draft.unlimited_ammunition, .most = 1, .step = 1, .words = ammo},
+    {.name = "Collision damage", .value = &draft.starfighter_collision_damage, .most = 1, .step = 1, .words = off_on},
+    {0},
+    {.name = "Speech as text", .value = &talk, .most = 1, .step = 1, .words = off_on},
+    {.name = "Scenes between", .value = &scenes, .most = 1, .step = 1, .words = off_on},
+    {.name = "Skip the intro", .value = &draft.skip_intro, .most = 1, .step = 1, .words = off_on},
+    {.name = "Leave the game", .action = sw_engine_quit},
+};
+
+static void page_opens(void) {
+    draft               = *XwConfig_Settings();
+    XwShellPreferences* p = &draft.game.preferences;
+    music               = p->musicEnabled ? p->musicVolume : 0;
+    effects             = p->sfxEnabled ? p->sfxVolume : 0;
+    talk                = p->spokenTextEnabled != 0;
+    scenes              = p->transitionsEnabled != 0;
+    sw_page_open("X-Wing", page_lines, sizeof(page_lines) / sizeof(page_lines[0]));
+}
+
+static void page_closes(void) {
+    char                error[300] = "";
+    AeronConfigFile*    file       = NULL;
+    AeronConfigError    detail;
+    XwShellPreferences* p = &draft.game.preferences;
+    p->musicEnabled       = music != 0;
+    p->sfxEnabled         = effects != 0;
+    if (music != 0) { p->musicVolume = (int16_t)music; }
+    if (effects != 0) { p->sfxVolume = (int16_t)effects; }
+    p->spokenTextEnabled  = (int16_t)talk;
+    p->transitionsEnabled = (int16_t)scenes;
+    if (!AeronConfigFile_Clone(XwConfig_UserDocument(), &file, &detail) ||
+        !XwSettings_WriteDocument(file, &draft, XwConfig_Settings(), XwConfig_DefaultSettings(), error, sizeof(error)) ||
+        !XwConfig_UpdateUser(file, 1, error, sizeof(error))) {
+        Aeron_LogWarn("port", "The settings were not saved: %s", error);
     }
-    XwPort_SetSettingsOpen(page_open);
+    AeronConfigFile_Destroy(file);
+    XwPreferences_ApplyPending();
+    sw_settings_changed();
+    sw_settings_flush();
+    sw_page_close();
+}
+
+/// Escape, where the player types no name; Start on a controller in the menus.
+static bool page_wanted(void) {
+    const AeronInputSnapshot* in = &g_aeron.input;
+    if (!XwInput_SettingsShortcutAllowed()) { return false; }
+    const int key = XwKeyboardMapping_Trigger(in, XW_KEYBOARD_SHORTCUT_SETTINGS);
+    if (key >= 0 && !XwInput_KeyBlocked(key)) {
+        XwInput_SuppressKey(key);
+        return true;
+    }
+    return !XwFlightSim_IsActive() && (in->controllers[0].gamepad_pressed_buttons & (1u << AERON_GAMEPAD_BUTTON_START)) != 0;
+}
+
+static void settings_page(int32_t delta) {
+    if (sw_page_is_open()) {
+        if (!sw_page_frame(delta)) { page_closes(); }
+    } else if (XwPort_ConsumeSettingsRequest() || page_wanted()) {
+        page_opens();
+    }
+    XwPort_SetSettingsOpen(sw_page_is_open());
 }
 
 bool sw_engine_run(const char* folder, char* error, size_t size) {
@@ -84,7 +162,7 @@ bool sw_engine_run(const char* folder, char* error, size_t size) {
         // The screen that waits for the GPU's textures.
         if (XwFlightLoading_Active()) { XwFlightLoading_End(); }
         AeronInputSnapshot* input = &g_aeron.input;
-        settings_page(input);
+        settings_page(delta);
         XwPresentation_MapHostPointer(input);
         XwPort_Tick(delta);
         XwPresentation_SubmitCursor();
