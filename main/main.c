@@ -68,11 +68,36 @@ static void screen_end(pax_buf_t* fb, size_t h_res, size_t v_res, const char* fo
     pax_buf_destroy(fb);
 }
 
+// Breaks the lines that are wider than the panel at a space.
+static void wrap(char* text, int columns) {
+    char* space = NULL;
+    int   used  = 0;
+    for (char* c = text; *c != 0; c++) {
+        if (*c == '\n') {
+            used  = 0;
+            space = NULL;
+            continue;
+        }
+        if (*c == ' ') {
+            space = c;
+        }
+        if (++used > columns && space != NULL) {
+            *space = '\n';
+            used   = (int)(c - space);
+            space  = NULL;
+        }
+    }
+}
+
 static void show_screen(const char* message, const char* footer) {
     pax_buf_t fb    = {0};
     size_t    h_res = 0, v_res = 0;
     if (screen_begin(&fb, &h_res, &v_res)) {
-        pax_draw_text(&fb, 0xFFFFFFFF, pax_font_sky_mono, 16, 48, 80, message);
+        static char text[400];
+        const int   letter = (int)pax_text_size(pax_font_sky_mono, 16, "M").x;
+        strlcpy(text, message, sizeof(text));
+        wrap(text, (pax_buf_get_width(&fb) - 2 * 48) / (letter > 0 ? letter : 9));
+        pax_draw_text(&fb, 0xFFFFFFFF, pax_font_sky_mono, 16, 48, 80, text);
         screen_end(&fb, h_res, v_res, footer);
     }
 }
