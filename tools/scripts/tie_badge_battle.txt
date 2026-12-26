@@ -1,0 +1,38 @@
+0 remove user/SWTEST.TFR
+30 click
++60 click
++60 click
++40 click
++80 click
++80 click
++200 key Return
++100 type SWTEST
++30 label a0.ppm
++6 key Return
++40 label a1.ppm
++40 label a2.ppm
++6 mouse 220 160
++20 click
++150 mouse 580 300
++3 mouse 600 260
++12 click
++100 mouse 440 300
++12 shot s0.ppm
++3 click
++360 shot t5.ppm
++3 down Down
++20 down Right
++40 up Down
++1 up Right
++5 fire 60
++30 shot u1.ppm
++3 key M
++40 shot u2.ppm
++3 key Escape
++23 key Escape
++25 key Escape
++20 key H
++120 key Space
++300 shot v05.ppm
++360 shot v11.ppm
++1 quit

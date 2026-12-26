@@ -7,24 +7,32 @@ X-Wing* (1994) and *Star Wars: TIE Fighter* (1995), on the
 
 One repository, two apps. The CPU draws the flights the way it did under DOS.
 
-**Status:** in development, not released. See `NOTES.md` for what was tested.
+**Status:** X-Wing was flown by hand on the badge, with the keyboard and a USB
+mouse. TIE Fighter has only run on a PC so far. `NOTES.md` lists what was
+tested.
 
 You need your own copy of each game. The apps and this repository contain no
 game data.
 
 ## Game data
 
-Both apps read the CD image of the GOG edition as it is. Copy two files for
-each game, with these names in small letters:
+Buy the games at GOG:
+[X-Wing Special Edition](https://www.gog.com/en/game/star_wars_xwing_special_edition)
+and [TIE Fighter Special Edition](https://www.gog.com/en/game/star_wars_tie_fighter_special_edition).
+Each holds more than one edition. The apps need the **Collector's CD-ROM**:
+X-Wing of 1994, TIE Fighter of 1995. The Windows editions of 1998 do not work
+here, and neither do the floppy disk versions.
+
+The CD-ROM edition is a CD image, and the apps read it as it is. Look in the
+installed or unpacked game for `game.gog` and `game.ins`, and copy them:
 
 | Game | Folder on the SD card | Files | Size |
 |---|---|---|---|
 | X-Wing | `/xwing` | `game.gog`, `game.ins` | 90 MB |
 | TIE Fighter | `/tiefighter` | `game.gog`, `game.ins` | 624 MB |
 
-*X-Wing Special Edition* and *TIE Fighter Special Edition* hold more than one
-edition. Take the files of the Collector's CD-ROM: X-Wing of 1994, TIE Fighter
-of 1995. The Windows editions of 1998 do not work here.
+Tested with the Linux installers of GOG, X-Wing 2.0.0.3 and TIE Fighter
+2.1.0.3. `unzip` opens such an installer.
 
 The files of the CD may also lie loose in the folder. A loose file goes before
 the same file in the image.
@@ -75,14 +83,41 @@ stick of a game controller. The left space bar clicks.
 | Power button | leave the game |
 
 A USB mouse steers in flight as a stick that returns to the middle; its
-buttons fire and roll. A game controller works too: left stick steers, right
-stick rolls, A fires, B is the right space bar, X the next target, Y the
-nearest fighter, L1 your attacker, up and down on the cross the throttle, Start
-the pause.
+buttons fire and roll.
+
+## Game controller
+
+Plug it into the USB-A port, before or during the game. Keyboard and mouse go on
+working next to it.
+
+| Controller | In flight | With Back held |
+|---|---|---|
+| Left stick | steer | |
+| Right stick, sideways | roll | |
+| Right trigger | fire | |
+| Left trigger | hold: roll with the left stick; tap: target in the sight | |
+| Left, right shoulder | throttle down, up | right: confirm an order |
+| A | target in the sight | shields to the front or back |
+| B | next target | X-Wing: S-foils; TIE Fighter: beam weapon |
+| X | next weapon | who attacks me |
+| Y | fire mode | nearest fighter |
+| D-pad | look up, left, right, back, while held | up: charge lasers; right: charge shields; left: shield energy to the lasers; down: laser energy to the shields |
+| Left stick pressed | match the speed of the target | |
+| Right stick pressed | nearest fighter | hyperspace: leave the mission |
+| Start | settings | settings |
+| Back, alone | map | |
+
+In the menus the left stick or the D-pad moves the pointer and A clicks. In the
+map and the other screens of a flight B goes back. In X-Wing's menus Start opens
+the settings; in TIE Fighter's menus B or Back opens and closes the game's computer.
+
+The stick has a dead zone and is soft near the middle. This was tested with
+simulated controllers (Stadia, DualShock 4 copy, Xbox Wireless, Luna,
+DualSense), not yet with a real one on the badge.
 
 ## Settings
 
-Esc in flight opens the settings: volume, steering speed, up and down swapped,
+Esc or Start in flight opens the settings: volume, steering speed, up and down swapped,
 and the cheats of the games (no damage, unlimited ammunition). TIE Fighter can
 fly in 640x480; that is slower. In TIE Fighter's menus Esc opens the game's own
 computer; its button "OpenTIE Options" opens the settings.

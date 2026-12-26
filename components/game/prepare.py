@@ -145,6 +145,14 @@ else:
     change("src/tie_runtime/display/tie98_texture_cache.c",
            ("SOFTWARE_SHADE_TABLE_CACHE_SIZE = 1024", "SOFTWARE_SHADE_TABLE_CACHE_SIZE = 1"),
            ("HARDWARE_SHADE_TABLE_CACHE_SIZE = 1024", "HARDWARE_SHADE_TABLE_CACHE_SIZE = 1"))
+    # The light of a face can fall below its row of shades: for the first
+    # material that read before the table. Upstream only guards the upper end.
+    change("src/tie/xtrans2.c", ("shade[(comb >> 11) > 15 ? 15 : comb >> 11]", "shade[comb < 0 ? 0 : (comb >> 11) > 15 ? 15 : comb >> 11]"))
+    # A turned sprite at the edge of the picture wrote outside it. Upstream
+    # guards three of the four places that write.
+    change("src/tie/rotscale.c", ("screen_offset[xs];\n\t\t\t\t\t\t\t\t*plot = col;\n",
+                                  "screen_offset[xs];\n\t\t\t\t\t\t\t\tif (plot >= buf_base && plot < buf_end)\n"
+                                  "\t\t\t\t\t\t\t\t\t*plot = col;\n"))
     change("src/tie_runtime/audio/imuse_session.c", ("TIE_IMUSE_AUDIO_RATE = 44100", "TIE_IMUSE_AUDIO_RATE = 22050"))
 
 # ---- the picture for the GPU's renderer: X-Wing keeps 4 MB of it ----

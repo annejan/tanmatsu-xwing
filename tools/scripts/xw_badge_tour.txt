@@ -1,0 +1,62 @@
+0 remove user/SWTEST.PLT
+30 type SWTEST
++20 key Return
++110 mouse 34 264
++5 click
++80 label concourse
++3 mouse 480 120
++15 click
++60 mouse 570 160
++20 click
++90 click
++165 click
++165 click
++165 click
++165 label briefing
++20 mouse 606 264
++22 click
++50 mouse 636 280
++20 click
++60 shot b0.ppm
++3 click
++63 click
++63 click
++63 click
++63 click
++30 label flight
++10 key Backspace
++10 key T
++25 down Right
++30 up Right
++10 shot c3.ppm
++5 down Up
++28 up Up
++5 fire 30
++15 roll 20
++1 down Left
++20 up Left
++25 key Escape
++25 down Down
++2 up Down
++5 down Right
++2 up Right
++8 key Escape
++20 shot c8.ppm
++2 label flown
++5 key H
++35 key Space
++300 shot d05.ppm
++330 click
++80 click
++80 click
++80 click
++80 click
++80 click
++80 click
++50 shot e06.ppm
++30 click
++80 click
++80 click
++80 click
++80 click
++51 quit

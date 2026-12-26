@@ -1,6 +1,6 @@
 # Notes: X-Wing and TIE Fighter on the Tanmatsu
 
-State (2026-12-26): X-Wing runs on the badge by script and leaves cleanly. Nobody has played it by hand yet. TIE Fighter
+State (2026-12-26): X-Wing runs on the badge by script and leaves cleanly. The owner has flown it by hand. TIE Fighter
 runs on the PC from its own menus; its badge build links but has not run on the badge. `SCOUT.md` has the scout's
 verdicts and numbers.
 
@@ -12,6 +12,8 @@ Test build of commit 40c352f (its log says "dd14785-dirty"), 1,811,120 bytes, cr
   quit to the launcher. Data comes from the CD image as staged.
 - **A person's check of this run (the owner, who watched and listened): "X-Wing looks and sounds great imo".** That is a
   check of the picture and the speaker sound of the scripted run. It says nothing about keys or play by hand.
+- **Keyboard and USB mouse in flight: confirmed by a person, 2026-12-26.** The owner played the same build by hand:
+  "Wow ..  flying with Keyboard and mose works great !!" Later, of the same: "Looks and sounds gretat".
 - `xw_speed.txt`, fixed step in flight: 1260 frames, 18.6 ms each (measured), with the writing of 7 test pictures of
   about 0.73 s each in it. Without them 14.6 ms (calculated). The 182 frames before it: 18.8 and 14.8 ms.
 - The same script on the PC (64-bit, -O2) costs 1.93 million instructions a picture without sound. So the rate is about
@@ -25,7 +27,7 @@ Test build of commit 40c352f (its log says "dd14785-dirty"), 1,811,120 bytes, cr
 - `xw_T5M18WB.txt` with a fixed step from the start does not work on the badge: the menus run ahead of the speech, the
   clicks come too early, and the run never leaves the concourse. Its numbers (5.7 ms) are not of a flight.
 
-Not tested on the badge: keys, USB pad, steering by mouse, volume keys, power button, pilots kept over runs, a tour
+Not tested on the badge: a USB controller, volume keys, power button, pilots kept over runs, a tour
 mission, a long fight, the training levels, the screen for missing data.
 
 ## What was tested on the PC
@@ -41,12 +43,29 @@ mission, a long fight, the training levels, the screen for missing data.
   briefing to the return, settings, pause. No mission was won by script.
 - Address and undefined-behaviour sanitizers: clean for X-Wing's fight and tour, and TIE Fighter's battle.
 
+- Controller, 2026-12-26: `tools/host/hid_test.sh` feeds built USB reports for the descriptors of five controllers
+  (Stadia, DualShock 4 copy, Xbox Wireless, Luna, DualSense) through the badge's decoder and `sw_pad.c`: all as in the
+  README's table. By script: X-Wing from the concourse to the debriefing with nothing but the controller
+  (`xw_tour_pad.txt`; the name is typed), a flight of each game with every button group, a pull of the plug, keys and mouse
+  next to it (`xw_pad.txt`, `tie_pad.txt`). The owner asked "would controller be a good fit for X-Wing ?".
+- A pilot made in one run stands in the list of the next (`xw_menu_pad.txt` after `xw_tour.txt`, X-Wing).
+- Missing data: an empty folder, half a CD image and the image of the other game each give a message and no start.
+  `game.ins` alone may be missing: X-Wing runs without it. X-Wing takes TIE Fighter's image for "X-Wing (1998)". The
+  screen that shows the message on the badge has not been seen yet.
+- OpenTIE read before a table in the light of a face (`xtrans2.c`, index below 0). Found by the address sanitizer in a
+  flight by controller. `prepare.py` guards it.
+- OpenTIE's 8-bit path for turned sprites (`rotscale.c`) wrote pixels outside the picture, into other memory, after about
+  four minutes of fight (`tie_fight.txt`). The 16-bit path beside it has the check. `prepare.py` adds it to the 8-bit
+  path. On the badge this would have been a crash at some later moment. X-Wing's own version has the check.
+
 ## Decisions
 
 - One layer for both games; `components/game/prepare.py` changes copies of engine files, never the submodules.
 - The apps read GOG's CD image as it is: two files a game, no unpacking, and no folder listing on the card.
 - Steering: held arrows are a stick with a ramp. The engines see one game controller.
-- Escape in flight opens the port's own settings, as upstream's engines do.
+- Escape in flight opens the port's own settings, as upstream's engines do. In the map and the like it goes back.
+- Controller: the sticks and two buttons go to the engine as its joystick; all other buttons are the games' keys
+  (`sw_pad.c`, one table for both games). A press that opens or closes the settings does nothing on the other side.
 - TIE Fighter leaves its menu pointer to the host: `draw_pointer` in `sw_game_tie.c`.
 
 ## Facts for the next session
@@ -114,3 +133,18 @@ mission, a long fight, the training levels, the screen for missing data.
   them out of the measured part. Source: the first slot. Badge: yes. Belongs: diagnostics.md.
 - OpenXW, plain C with float and 8-bit drawing: about 7.6 ms on the badge for a million PC instructions. Badge: yes,
   approximate. Belongs: choosing.md.
+- Fly every ship attitude under the address sanitizer: a flight with much roll and pitch found a read before a table that
+  the plain mission had not. Source: `tie_pad.txt`. Badge: no. Belongs: diagnostics.md, "Test on the host first".
+- A controller in a game with 40 keys: give the stick, fire and the second button to the engine as its joystick, and turn
+  the rest into the game's own keys with one table and one shift button (Back). Take away the engine's own dead zone when
+  the port has one, or the soft start of the curve is lost. Source: `sw_pad.c`. Badge: not yet. Belongs: input.md.
+- A button that opens a page is still down when the page looks at it, and the other way round. Ignore what is held when the
+  owner of the input changes, until it is let go. Source: `sw_pad_frame`. Badge: not yet. Belongs: input.md.
+- The hid-host component's `test_native/test_descriptors.h` has descriptors of real controllers. With the port kit's
+  `badge_hid_drivers.c` on the PC they test a port's table of buttons without a controller. Source: `tools/host/hid_test.c`.
+  Badge: no. Belongs: input.md.
+- `until ! pgrep -f name` in a shell started with that name in its command line never ends: it finds itself. Source: this
+  session. Badge: no. Belongs: diagnostics.md.
+- A long fight per game under the address sanitizer, not only a mission: OpenTIE wrote outside its picture after four
+  minutes. Upstream draws with a GPU, so the CPU paths that a port uses are the least tested part of an engine. Source:
+  `tie_fight.txt`. Badge: no. Belongs: diagnostics.md, "Test on the host first".

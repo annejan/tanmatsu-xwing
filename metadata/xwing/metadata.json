@@ -1,6 +1,6 @@
 {
   "name": "X-Wing",
-  "description": "Star Wars X-Wing from 1994 on the OpenXW engine. Bring your own data - game.gog and game.ins of the CD-ROM edition (GOG) in /xwing on the SD card.",
+  "description": "Star Wars X-Wing from 1994 on the OpenXW engine with music and speech. Keyboard or USB mouse or USB game controller. Bring your own data - game.gog and game.ins of the CD-ROM edition (GOG) in /xwing on the SD card.",
   "repository_url": "https://github.com/annejan/tanmatsu-xwing",
   "categories": [
     "games"

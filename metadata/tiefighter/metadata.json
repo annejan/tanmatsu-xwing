@@ -1,6 +1,6 @@
 {
   "name": "TIE Fighter",
-  "description": "Star Wars TIE Fighter from 1995 on the OpenTIE engine. Bring your own data - game.gog and game.ins of the CD-ROM edition (GOG) in /tiefighter on the SD card.",
+  "description": "Star Wars TIE Fighter from 1995 on the OpenTIE engine with music and speech. Keyboard or USB mouse or USB game controller. Bring your own data - game.gog and game.ins of the CD-ROM edition (GOG) in /tiefighter on the SD card.",
   "repository_url": "https://github.com/annejan/tanmatsu-xwing",
   "categories": [
     "games"

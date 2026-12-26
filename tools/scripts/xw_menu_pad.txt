@@ -1,0 +1,19 @@
+0 step 33333
+30 shot q0.ppm
++3 pad 0 -0.9 0.5
++20 pad 0 0 0
++3 shot q1.ppm
++3 pad 4000
++15 pad 0
++3 shot q2.ppm
++3 type SCOUT
++20 shot q3.ppm
++3 key Return
++120 shot q4.ppm
++3 pad 40
++4 pad 0
++10 shot q5.ppm
++3 pad 2
++4 pad 0
++20 shot q6.ppm
++1 quit
