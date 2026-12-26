@@ -1,0 +1,105 @@
+0 remove user/SCOUT.PLT
+30 type SCOUT
++20 key Return
++120 mouse 34 264
++5 click
++80 mouse 292 137
++30 click
++90 click
++60 click
++60 click
++190 mouse 606 264
++20 click
++150 mouse 606 264
++20 click
++90 mouse 590 264
++20 click
++60 click
++60 click
++30 mission T5M18WB
++30 click
++60 step 33333
++0 label T5M18WB
++10 key Backspace
++10 key T
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 shot shot1.ppm
++2 label mission starts
++8 key Backspace
++10 key T
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 shot shot2.ppm
++10 key Backspace
++10 key T
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 shot shot3.ppm
++10 key Backspace
++10 key T
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 shot shot4.ppm
++10 key Backspace
++10 key T
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 shot shot5.ppm
++10 key Backspace
++10 key T
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 shot shot6.ppm
++10 key Backspace
++10 key T
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 shot shot7.ppm
++10 key Backspace
++10 key T
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 key Left_Alt+2 12
++20 shot shot8.ppm
++2 label mission
++1 quit

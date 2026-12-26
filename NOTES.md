@@ -1,8 +1,32 @@
 # Notes: X-Wing and TIE Fighter on the Tanmatsu
 
-State (2026-12-26): both games run from their own menus on the PC in the port's own layer (`components/game`,
-`tools/host`), and both badge test builds link (X-Wing 1.81 MB, TIE Fighter 1.56 MB). **Nothing has run on the badge
-yet.** `SCOUT.md` has the scout's verdicts and numbers.
+State (2026-12-26): X-Wing runs on the badge by script and leaves cleanly. Nobody has played it by hand yet. TIE Fighter
+runs on the PC from its own menus; its badge build links but has not run on the badge. `SCOUT.md` has the scout's
+verdicts and numbers.
+
+## On the badge, X-Wing, first slot (2026-12-26)
+
+Test build of commit 40c352f (its log says "dd14785-dirty"), 1,811,120 bytes, crc32 9e9f6d8c. Three runs, all by script.
+
+- `xw_play.txt`, real time, 77 s: registration, concourse, into T5M18WB, steering, firing, map, side view, settings page,
+  quit to the launcher. Data comes from the CD image as staged.
+- **A person's check of this run (the owner, who watched and listened): "X-Wing looks and sounds great imo".** That is a
+  check of the picture and the speaker sound of the scripted run. It says nothing about keys or play by hand.
+- `xw_speed.txt`, fixed step in flight: 1260 frames, 18.6 ms each (measured), with the writing of 7 test pictures of
+  about 0.73 s each in it. Without them 14.6 ms (calculated). The 182 frames before it: 18.8 and 14.8 ms.
+- The same script on the PC (64-bit, -O2) costs 1.93 million instructions a picture without sound. So the rate is about
+  **7.6 ms a million PC instructions**, between PicoDrive's 4.0 and Grim Fandango's 12.2. It is approximate: the menus
+  run in real time, so the two flights are not the same one (the checksums differ). The heavier flight counted before,
+  3.46 million, would take about 26 ms (estimated).
+- Sound: 5 to 10 % of core 1, no block took longer than it lasts, longest gap between blocks 22 ms. A block lasts
+  11.6 ms; whether the gap was heard was not looked for.
+- Memory, least free: 64 KB internal, 15.7 MB PSRAM. Stack left: game 163 KB of 256, audio 7.2 KB, keys 3.6 KB.
+  The mark of the USB task was not read (its task has another name or had ended).
+- `xw_T5M18WB.txt` with a fixed step from the start does not work on the badge: the menus run ahead of the speech, the
+  clicks come too early, and the run never leaves the concourse. Its numbers (5.7 ms) are not of a flight.
+
+Not tested on the badge: keys, USB pad, steering by mouse, volume keys, power button, pilots kept over runs, a tour
+mission, a long fight, the training levels, the screen for missing data.
 
 ## What was tested on the PC
 
@@ -83,3 +107,10 @@ yet.** `SCOUT.md` has the scout's verdicts and numbers.
   yet. Belongs: diagnostics.md.
 - GOG's `game.gog` is a raw CD image and the engine's own ISO reader takes it: nothing to unpack for the player.
   Source: `README.md`. Badge: not yet. Belongs: release.md.
+- A fixed step makes a badge run faster than real time. Speech plays in real time, so scripted menu clicks come too early.
+  Run the menus in real time and switch the fixed step on in the flight; look at a picture of the run before you use its
+  numbers. Source: `xw_speed.txt`. Badge: yes. Belongs: diagnostics.md.
+- Test pictures written to the card cost 0.73 s each (192 KB, line by line) and add 4 ms to the mean of 1260 frames. Keep
+  them out of the measured part. Source: the first slot. Badge: yes. Belongs: diagnostics.md.
+- OpenXW, plain C with float and 8-bit drawing: about 7.6 ms on the badge for a million PC instructions. Badge: yes,
+  approximate. Belongs: choosing.md.
