@@ -7,6 +7,7 @@
 #include "sw_internal.h"
 #include "sw_page.h"
 #include "xw/flight/shell_flight.h"
+#include "xw/frontend/shellext.h"
 #include "xw/frontend/shipext.h"
 #include "xw_app/installation.h"
 #include "xw_runtime/audio/output.h"
@@ -17,6 +18,7 @@
 #include "xw_runtime/input/keyboard_mapping.h"
 #include "xw_runtime/runtime/flight_loading.h"
 #include "xw_runtime/runtime/flight_sim.h"
+#include "xw_runtime/runtime/frontend_task.h"
 #include "xw_runtime/runtime/port.h"
 #include "xw_runtime/runtime/presentation.h"
 #include "xw_runtime/storage/storage.h"
@@ -117,6 +119,12 @@ static bool page_wanted(void) {
     const int key = XwKeyboardMapping_Trigger(in, XW_KEYBOARD_SHORTCUT_SETTINGS);
     if (key >= 0 && !XwInput_KeyBlocked(key)) {
         XwInput_SuppressKey(key);
+        // The map, the briefing and the damage in flight have one way out.
+        const int scene = XwFrontend_IsActive() ? shellext_Get_Cur_Scene() : 0;
+        if (scene >= XW_SCENE_INFLIGHT_MAP && scene <= XW_SCENE_INFLIGHT_OPTIONS) {
+            sw_input_click(580, 460);
+            return false;
+        }
         return true;
     }
     return !XwFlightSim_IsActive() && (in->controllers[0].gamepad_pressed_buttons & (1u << AERON_GAMEPAD_BUTTON_START)) != 0;

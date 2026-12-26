@@ -1,0 +1,40 @@
+0 step 33333
+0 remove user/PLAYER.PLT
+30 type PLAYER
++20 key Return
++110 mouse 34 264
++5 click
++80 label concourse
++3 mouse 130 150
++15 click
++60 click
++60 click
++60 click
++60 click
++60 mouse 560 160
++20 level 5
++2 click
++60 click
++60 click
++60 click
++60 click
++60 click
++40 label LEVEL5
++90 shot L50.ppm
++1 down Right
++20 up Right
++1 key Backspace
++90 shot L51.ppm
++1 down Right
++20 up Right
++1 key Backspace
++90 shot L52.ppm
++1 down Right
++20 up Right
++1 key Backspace
++90 shot L53.ppm
++1 down Right
++20 up Right
++1 key Backspace
++300 label flown
++1 quit

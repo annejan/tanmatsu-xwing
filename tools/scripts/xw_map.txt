@@ -1,0 +1,40 @@
+0 step 33333
+0 remove user/SCOUT.PLT
+30 type SCOUT
++20 key Return
++120 mouse 34 264
++5 click
++80 mouse 292 137
++30 click
++90 click
++60 click
++60 click
++190 mouse 606 264
++20 click
++150 mouse 606 264
++20 click
++90 mouse 590 264
++20 click
++60 click
++60 click
++30 mission T5M18WB
++30 click
++60 label x
++300 key M
++60 shot m0.ppm
++3 key Escape
++30 shot m1.ppm
++3 key Escape
++30 shot m2.ppm
++3 key M
++40 shot m3.ppm
++3 key M
++40 shot m4.ppm
++3 mouse 580 460
++10 click
++40 shot m5.ppm
++3 key D
++40 shot m6.ppm
++3 key Return
++40 shot m7.ppm
++1 quit

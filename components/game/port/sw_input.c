@@ -25,6 +25,7 @@ static int      repeat_key;
 static int32_t  repeat_in;
 static uint32_t mouse_buttons;
 static float    mouse_stick[2];
+static int      click_frames;
 
 // ---- names of keys, as SDL has them; the settings use them ----
 
@@ -187,6 +188,11 @@ static void steer(int i, int wanted, float seconds) {
     stick[i] = v;
 }
 
+void sw_input_click(int x, int y) {
+    Aeron_WarpMouseLogical(x, y);
+    click_frames = 6;
+}
+
 static void set_controller(AeronInputSnapshot* in, float seconds) {
     AeronControllerSnapshot* c = &in->controllers[0];
     if (!c->connected) {
@@ -256,6 +262,10 @@ void sw_input_frame(AeronInputSnapshot* in, int32_t delta_us) {
         }
         buttons |= (triggers[0] || (pad.buttons & PAD(SOUTH)) ? AERON_MOUSE_BUTTON_LEFT : 0) |
                    (triggers[1] || (pad.buttons & PAD(EAST)) ? AERON_MOUSE_BUTTON_RIGHT : 0);
+    }
+    if (click_frames > 0) {  // first a few frames above it, then the button
+        if (--click_frames < 3) { buttons |= AERON_MOUSE_BUTTON_LEFT; }
+        if (click_frames == 0) { buttons = 0; }
     }
     set_buttons(flying ? 0 : buttons);
     in->mouse.inside_content = 1;

@@ -26,6 +26,8 @@ typedef struct {
     int  dx, dy;
     bool yes, back;
 } sw_menu_keys_t;
+/// Clicks there, in the game's coordinates.
+void sw_input_click(int x, int y);
 /// What the player did on the settings page since the last frame.
 sw_menu_keys_t sw_input_menu(int32_t delta_us);
 
