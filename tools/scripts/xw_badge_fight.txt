@@ -1,5 +1,5 @@
-0 remove user/SWTEST.PLT
-30 type SWTEST
+0 remove user/SWBOT.PLT
+30 type SWBOT
 +20 key Return
 +120 mouse 34 264
 +5 click
@@ -19,6 +19,8 @@
 +30 mission T5M18WB
 +30 click
 +60 label fight
++0 must fly
++0 shot start.ppm
 +3 down Right
 +2 fire 7
 +7 up Right
@@ -229,6 +231,7 @@
 +2 fire 13
 +12 up Right
 +1 label fight59
++0 shot fight59.ppm
 +4 down Up
 +2 fire 9
 +19 up Up
@@ -438,6 +441,7 @@
 +2 fire 6
 +19 up Down
 +1 label fight119
++0 shot fight119.ppm
 +4 down Left
 +2 fire 5
 +11 up Left
@@ -647,6 +651,7 @@
 +2 fire 13
 +10 up Right
 +1 label fight179
++0 shot fight179.ppm
 +4 down Up
 +2 fire 3
 +14 up Up
@@ -855,6 +860,7 @@
 +2 fire 12
 +15 up Up
 +1 label fight239
++0 shot fight239.ppm
 +4 down Right
 +2 fire 11
 +15 up Right
@@ -1065,6 +1071,7 @@
 +2 fire 8
 +15 up Down
 +1 label fight299
++0 shot fight299.ppm
 +4 down Up
 +2 fire 12
 +16 up Up
@@ -1274,6 +1281,7 @@
 +2 fire 9
 +17 up Left
 +1 label fight359
++0 shot fight359.ppm
 +4 down Up
 +2 fire 10
 +9 up Up
@@ -1485,6 +1493,7 @@
 +2 fire 14
 +12 up Left
 +1 label fight419
++0 shot fight419.ppm
 +4 down Left
 +2 fire 14
 +18 up Left
@@ -1697,6 +1706,7 @@
 +2 fire 4
 +20 up Left
 +1 label fight479
++0 shot fight479.ppm
 +4 down Left
 +2 fire 9
 +6 up Left

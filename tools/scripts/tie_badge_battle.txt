@@ -1,4 +1,4 @@
-0 remove user/SWTEST.TFR
+0 remove user/SWBOT.TFR
 30 click
 +60 click
 +60 click
@@ -6,7 +6,7 @@
 +80 click
 +80 click
 +200 key Return
-+100 type SWTEST
++100 type SWBOT
 +30 label a0.ppm
 +6 key Return
 +40 label a1.ppm

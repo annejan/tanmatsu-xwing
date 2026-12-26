@@ -19,6 +19,7 @@
 //   +5 shot name.ppm       the picture, in the game's folder
 //   +5 label text          a line in the log, with the numbers since the last
 //   +5 remove user/A.PLT   a file in the game's folder, for the same start each time
+//   +5 must fly            ends the script when no flight is under way
 //   +5 quit
 #include <time.h>
 
@@ -129,6 +130,12 @@ static void command(char* l) {
     } else if (strcmp(l, "click") == 0) {
         sw_input_mouse(0, 0, 0, 1);
         click_down = true;
+    } else if (strcmp(l, "must fly") == 0) {  // the keys of a fight do harm in the menus: Backspace deletes a pilot
+        if (!sw_engine_flying()) {
+            Aeron_LogInfo("script", "not in flight at %d: the script ends", (int)(clock_us / 33333));
+            line_next = line_count;
+            g_aeron.quit_requested = 1;
+        }
     } else if (strcmp(l, "pad out") == 0) {
         sw_input_pad(NULL);
     } else if (strncmp(l, "pad ", 4) == 0) {  // buttons, left stick, left and right trigger, right stick sideways

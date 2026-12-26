@@ -1,3 +1,4 @@
+0 remove user/SWBOT.TFR
 0 label start
 +30 click
 +60 click
@@ -5,17 +6,16 @@
 +40 click
 +80 click
 +80 click
-+150 key S
-+6 key C
-+6 key O
-+6 key U
-+6 key T
++150 type SWBOT
++24 label name
 +26 key Return
 +90 label menus
 +1 mission b11m1mw
 +1 scene 3
 +60 label b11m1mw
 +60 label fight
++0 must fly
++0 shot start.ppm
 +3 down Right
 +2 fire 7
 +7 up Right
