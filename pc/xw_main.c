@@ -4,6 +4,7 @@
 #include "xw_runtime/audio/output.h"
 #include "xw_runtime/config/config.h"
 #include "xw_runtime/runtime/port.h"
+#include "xw_runtime/runtime/flight_loading.h"
 #include "xw_runtime/runtime/presentation.h"
 #include "xw_runtime/snapshot/render_snapshot.h"
 #include "xw_runtime/storage/storage.h"
@@ -18,12 +19,14 @@ bool XwAudioOutput_Start(int rate, int channels, XwAudioRenderFunc render, void*
 }
 void XwAudioOutput_Stop(void) { hl_render = NULL; }
 
+int xw_hook(const char*);
 int main(int argc, char** argv) {
 	if (argc < 5) { fprintf(stderr, "usage: xw <data94> <resources> <userdir> <script> [csv]\n"); return 2; }
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	if (getenv("HL_DT")) hl_dt_us = atoi(getenv("HL_DT"));
 	setenv("XDG_DATA_HOME", argv[3], 1);
 	hl_init(argv[4]);
+	hl_custom = xw_hook;
 	FILE* csv = argc > 5 ? fopen(argv[5], "w") : NULL;
 	AeronConfig c = { .org_name = "scout", .app_name = "xw", .resource_root = argv[2], .logical_width = 640, .logical_height = 480 };
 	char error[1024] = "";
@@ -40,6 +43,7 @@ int main(int argc, char** argv) {
 	if (!XwPort_Init(0)) { fprintf(stderr, "port init failed\n"); return 1; }
 	hl_heap_report("port init");
 	while (!XwPort_ShouldQuit() && hl_script()) {
+		if (XwFlightLoading_Active()) XwFlightLoading_End(); /* nothing to upload to a GPU */
 		XwPresentation_MapHostPointer((AeronInputSnapshot*)Aeron_InputSnapshot());
 		uint64_t a = hl_instructions();
 		XwPort_Tick(hl_dt_us);

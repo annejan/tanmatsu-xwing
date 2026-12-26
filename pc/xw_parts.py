@@ -18,4 +18,4 @@ add("aeron", [f"{A}/src/{f}.c" for f in "config_file input log numeric paths ran
 add("compat", [f"{A}/src/compat/{f}.c" for f in "config ddraw d3d dinput dsound guids winmm_joystick winmm_audio".split()])
 add("asset", [f"{A}/src/asset/{f}.c" for f in "lfd pnl act bitmap_font bmp decode_types abp_font image_coverage".split()])
 add("app", ["src/xw_app/installation.c"])
-add("host", [f"{top}/pc/headless.c", f"{top}/pc/xw_stubs.c", f"{top}/pc/xw_main.c"])
+add("host", [f"{top}/pc/headless.c", f"{top}/pc/xw_stubs.c", f"{top}/pc/xw_main.c", f"{top}/pc/xw_hook.c"])
