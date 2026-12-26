@@ -17,6 +17,7 @@ static bool              running;
 static sw_render_fn      render;
 static void*             render_user;
 static volatile uint32_t total_us, longest_us;
+static sw_sound_stats_t  counters;  // written by the audio task, read by the heartbeat
 
 static void __attribute__((constructor)) make_lock(void) {
     sound_lock = xSemaphoreCreateRecursiveMutexStatic(&lock_memory);
@@ -33,6 +34,19 @@ static void fill(int16_t* samples, int frames) {
     if (spent > longest_us) {
         longest_us = spent;
     }
+#ifndef SW_RELEASE
+    static int64_t before;
+    const uint32_t gap = before != 0 ? (uint32_t)(start - before) : 0;
+    before             = start;
+    if (gap > counters.longest_gap_us) { counters.longest_gap_us = gap; }
+    if (spent > (uint32_t)frames * 1000000u / CONFIG_TPK_AUDIO_SAMPLE_RATE) { counters.slow++; }
+    counters.blocks++;
+    for (int i = 0; i < frames * 2; i += 8) {
+        const int v = samples[i] < 0 ? -samples[i] : samples[i];
+        if (v > counters.peak) { counters.peak = v; }
+    }
+    if ((counters.blocks & 255) == 1) { counters.stack = uxTaskGetStackHighWaterMark(NULL); }
+#endif
 }
 
 bool sw_sound_start(int rate, sw_render_fn fn, void* user) {
@@ -60,4 +74,10 @@ void sw_sound_take_stats(uint32_t* total, uint32_t* longest) {
     *longest   = longest_us;
     total_us   = 0;
     longest_us = 0;
+}
+
+void sw_sound_take_counters(sw_sound_stats_t* out) {
+    *out                    = counters;
+    counters.peak           = 0;
+    counters.longest_gap_us = 0;
 }

@@ -1,0 +1,55 @@
+0 label start
+0 remove user/SCOUT.PLT
+30 shot p0.ppm
++30 type SCOUT
++20 key Return
++120 mouse 34 264
++5 click
++70 shot p1.ppm
++10 mouse 292 137
++30 click
++90 click
++60 click
++60 click
++190 mouse 606 264
++20 click
++150 mouse 606 264
++20 click
++90 mouse 590 264
++20 click
++60 click
++60 click
++30 mission T5M18WB
++30 click
++60 label T5M18WB
++40 shot p2.ppm
++60 shot p3.ppm
++5 down Right
++30 up Right
++2 shot p4.ppm
++3 key T
++5 down Down
++30 up Down
++3 fire 40
++20 shot p5.ppm
++5 down Left
++45 up Left
++3 fire 60
++3 down Up
++30 up Up
++3 roll 20
++30 shot p6.ppm
++3 key M
++40 shot p7.ppm
++3 key Escape
++40 key 1
++20 shot p8.ppm
++3 key 8
++60 label flight
++3 key Escape
++10 shot p9.ppm
++3 key Escape
++30 fire 90
++100 shot pa.ppm
++300 label flight 2
++1 quit

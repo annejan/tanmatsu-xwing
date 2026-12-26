@@ -36,6 +36,13 @@ void sw_video_stop(void);
 
 // sw_sound.c
 /// Microseconds spent on sound since the last call, and the longest block.
+// Blocks made, blocks that took longer than they last, the longest time
+// between two starts, the loudest sample seen, and the audio task's stack.
+typedef struct {
+    uint32_t blocks, slow, longest_gap_us, stack;
+    int      peak;
+} sw_sound_stats_t;
+void sw_sound_take_counters(sw_sound_stats_t* out);
 void sw_sound_take_stats(uint32_t* total_us, uint32_t* longest_us);
 
 // sw_keys.c

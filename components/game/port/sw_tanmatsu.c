@@ -217,6 +217,13 @@ static void heartbeat_task(void* arg) {
                  (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
                  (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM),
                  (unsigned)uxTaskGetStackHighWaterMark(game_task_handle));
+        sw_sound_stats_t c;
+        sw_sound_take_counters(&c);
+        const TaskHandle_t keys = xTaskGetHandle("sw-keys"), usb = xTaskGetHandle("sw-usb");
+        ESP_LOGI(TAG, "audio: %u blocks, %u slow, longest gap %.1f ms, peak %d; stacks left: audio %u, keys %u, usb %u, heartbeat %u",
+                 (unsigned)c.blocks, (unsigned)c.slow, (float)c.longest_gap_us / 1000.0f, c.peak, (unsigned)c.stack,
+                 keys != NULL ? (unsigned)uxTaskGetStackHighWaterMark(keys) : 0, usb != NULL ? (unsigned)uxTaskGetStackHighWaterMark(usb) : 0,
+                 (unsigned)uxTaskGetStackHighWaterMark(NULL));
         tpk_sdlog_sync();
     }
 }
