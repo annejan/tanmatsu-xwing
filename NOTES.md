@@ -1,7 +1,7 @@
 # Notes: X-Wing and TIE Fighter on the Tanmatsu
 
 State (2026-12-26): X-Wing runs on the badge by script and leaves cleanly. The owner has flown it by hand. TIE Fighter
-runs on the PC from its own menus; its badge build links but has not run on the badge. `SCOUT.md` has the scout's
+runs on the badge by script. `SCOUT.md` has the scout's
 verdicts and numbers.
 
 ## On the badge, X-Wing, first slot (2026-12-26)
@@ -14,6 +14,8 @@ Test build of commit 40c352f (its log says "dd14785-dirty"), 1,811,120 bytes, cr
   check of the picture and the speaker sound of the scripted run. It says nothing about keys or play by hand.
 - **Keyboard and USB mouse in flight: confirmed by a person, 2026-12-26.** The owner played the same build by hand:
   "Wow ..  flying with Keyboard and mose works great !!" Later, of the same: "Looks and sounds gretat".
+- **A real USB controller in X-Wing: confirmed by a person, 2026-12-26**, with the release build of b24f312 (crc32
+  7e1b9a17): "X-Wing was great with controller ..  .".
 - `xw_speed.txt`, fixed step in flight: 1260 frames, 18.6 ms each (measured), with the writing of 7 test pictures of
   about 0.73 s each in it. Without them 14.6 ms (calculated). The 182 frames before it: 18.8 and 14.8 ms.
 - The same script on the PC (64-bit, -O2) costs 1.93 million instructions a picture without sound. So the rate is about
@@ -27,15 +29,40 @@ Test build of commit 40c352f (its log says "dd14785-dirty"), 1,811,120 bytes, cr
 - `xw_T5M18WB.txt` with a fixed step from the start does not work on the badge: the menus run ahead of the speech, the
   clicks come too early, and the run never leaves the concourse. Its numbers (5.7 ms) are not of a flight.
 
-Not tested on the badge: a USB controller, volume keys, power button, pilots kept over runs, a tour
-mission, a long fight, the training levels, the screen for missing data.
+Not tested on the badge in this slot: volume keys, power button, the training levels.
 
-## Next badge slot
+## On the badge, second slot (2026-12-26)
 
-Test builds: `make build GAME=xwing TEST=1` and `GAME=tie TEST=1`. Scripts, real time, own pilot `SWTEST`, copied to
-`autorun.txt` in the game's folder: `xw_badge_tour.txt` (113 s, registration to debriefing), `xw_badge_fight.txt` (333 s),
-`tie_badge_battle.txt`, `tie_badge_fight.txt`. Both short ones ran in real time on the PC. Then a real controller, the screen
-for missing data, and the release builds. TIE Fighter did not fit beside X-Wing in the first slot.
+Test builds of b24f312: TIE Fighter 1,559,328 bytes, crc32 5bd702f8; X-Wing 1,812,224 bytes, crc32 46e2e7d6. All runs by
+script, in real time. Each came back to the launcher by itself, but for the one that was stopped (below).
+
+- TIE Fighter, `tie_badge_battle.txt`, 95 s: registration, battle 1 mission 1, a flight of some seconds (nobody steers, the
+  fighter hits a platform), goals, return, database. The pilot file was written; it is named `SWTE` because the script holds
+  all letters at once and a repeated one merges.
+- **A person's check of a scripted run (the owner, about 16:46): "Tie Fighrer looks and sounds great !".** Picture and
+  sound of the test build, not play by hand.
+- **First sign of a real controller in TIE Fighter (the owner, stick only): "Controller worked in Tie figher (I bumped the
+  analog)".** The menu pointer of the last picture had moved. Buttons were not tried.
+- TIE Fighter, `tie_badge_fight.txt`, B11M1MW, 4.9 minutes of fight: 6.5 to 9.8 ms a frame (the mean of each part), longest
+  49.6 ms, 50 to 73 pictures a second at 320x200. Sound 21 % of core 1 at most, 0 slow blocks, longest gap 21.8 ms. Least free:
+  100 KB internal, 15.5 MB PSRAM. The fight went another way than on the PC (real time, and the stick).
+- X-Wing, `xw_badge_tour.txt`, 125 s: registration, briefing, launch, flight, settings, hyperspace, landing, debriefing.
+  6.9 ms a frame in flight, 0 slow blocks, least free 65 KB internal, 15.8 MB PSRAM.
+- X-Wing, `xw_badge_fight.txt`, T5M18WB, 4.9 minutes of fight (test build with the guard below, 1,812,656 bytes, crc32
+  be4f1328): 5.6 to 7.2 ms a frame (the mean of each part), 66 to 70 pictures a second. The longest frames, 0.35 to 0.72 s, are
+  the test pictures being written. Sound 10 % of core 1 at most, 0 slow blocks. Least free: 56 KB internal, 15.8 MB PSRAM.
+  Six saved pictures show the flight.
+- **The first try of that fight never flew; the owner saw it stand in the Delete Pilot window.** It was stopped over JTAG.
+  Fault of the script: `type SWTEST` makes a pilot `SWTE`, `remove user/SWTEST.PLT` does not remove it, so the name existed
+  and the clicks went elsewhere. The keys of the fight then worked in the menus, and Backspace there opens Delete Pilot. No
+  pilot was lost. The scripts now use `SWBOT` (no letter twice), and `must fly` ends a script that is not in flight. The PC
+  showed the same with the same pilot files.
+- The screen for missing data, seen as a picture of its frame buffer (a throwaway build of TIE Fighter with an empty folder).
+  Its text ran off the panel before 7c138b9; now the lines break. X-Wing uses the same code.
+- Release builds, installed and started once each, 45 s without a restart: TIE Fighter
+  1,544,528 bytes, crc32 45fb3723; X-Wing 1,797,504 bytes, crc32 43b42b8b.
+- TIE Fighter makes a pilot without a name (`.tfr`) when Return is pressed on an empty name. The PC does the same.
+TIE Fighter in 640x480 has not run on the badge.
 
 ## What was tested on the PC
 
@@ -156,3 +183,8 @@ for missing data, and the release builds. TIE Fighter did not fit beside X-Wing 
 - A long fight per game under the address sanitizer, not only a mission: OpenTIE wrote outside its picture after four
   minutes. Upstream draws with a GPU, so the CPU paths that a port uses are the least tested part of an engine. Source:
   `tie_fight.txt`. Badge: no. Belongs: diagnostics.md, "Test on the host first".
+- A script that plays blind can press a game's destructive keys in a menu. Check that the game is in flight before the keys
+  of a fight start, save an early picture, and test with the pilot files that the card holds. Source: the second slot,
+  `must fly`. Badge: yes. Belongs: diagnostics.md.
+- Look at the error screen itself, not only at its text in the log: `pax_draw_text` does not break lines. Dump the pax buffer
+  to a file in a throwaway build with another data folder. Source: `main.c`, `wrap`. Badge: yes. Belongs: diagnostics.md.

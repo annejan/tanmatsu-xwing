@@ -7,9 +7,9 @@ X-Wing* (1994) and *Star Wars: TIE Fighter* (1995), on the
 
 One repository, two apps. The CPU draws the flights the way it did under DOS.
 
-**Status:** X-Wing was flown by hand on the badge, with the keyboard and a USB
-mouse. TIE Fighter has only run on a PC so far. `NOTES.md` lists what was
-tested.
+**Status:** X-Wing was flown by hand on the badge, with the keyboard, a USB
+mouse and a USB game controller. TIE Fighter has run on the badge by script
+only. `NOTES.md` lists what was tested.
 
 You need your own copy of each game. The apps and this repository contain no
 game data.
@@ -111,9 +111,9 @@ In the menus the left stick or the D-pad moves the pointer and A clicks. In the
 map and the other screens of a flight B goes back. In X-Wing's menus Start opens
 the settings; in TIE Fighter's menus B or Back opens and closes the game's computer.
 
-The stick has a dead zone and is soft near the middle. This was tested with
-simulated controllers (Stadia, DualShock 4 copy, Xbox Wireless, Luna,
-DualSense), not yet with a real one on the badge.
+The stick has a dead zone and is soft near the middle. X-Wing was
+played with a real controller on the badge; the table was also tested with
+simulated ones (Stadia, DualShock 4 copy, Xbox Wireless, Luna, DualSense).
 
 ## Settings
 
