@@ -4,3 +4,6 @@
 [submodule "OpenTIE"]
 	path = OpenTIE
 	url = https://github.com/elyosh/OpenTIE
+[submodule "port-kit"]
+	path = port-kit
+	url = https://github.com/annejan/tanmatsu-port-kit.git

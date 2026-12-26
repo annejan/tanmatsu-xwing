@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# The engine's static data without start values goes to PSRAM. In internal
+# RAM stay the platform files and the synthesizer, whose code is there too:
+# it must not wait for the flash.
+
+[scheme:sw_extram_bss]
+entries:
+    bss -> extern_ram
+    common -> extern_ram
+
+[scheme:sw_intram_bss]
+entries:
+    bss -> dram0_bss
+    common -> dram0_bss
+
+[mapping:game]
+archive: libgame.a
+entries:
+    if ESP_ALLOW_BSS_SEG_EXTERNAL_MEMORY = y:
+        * (sw_extram_bss)
+        dbopl (sw_intram_bss)
+        sw_aeron (default)
+        sw_opl (default)
+        sw_input (default)
+        sw_keys (default)
+        sw_sound (default)
+        sw_tanmatsu (default)
+        sw_usb (default)
+        sw_video (default)
+    dbopl (noflash)

@@ -2,3 +2,10 @@ gamedata/
 build*/
 out/
 *.log
+sdkconfig_*
+managed_components/
+badgelink/
+__pycache__/
+.IDF_PATH
+.IDF_TOOLS_PATH
+CLAUDE.md
