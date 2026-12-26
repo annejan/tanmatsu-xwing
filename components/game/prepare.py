@@ -149,7 +149,7 @@ else:
     # material that read before the table. Upstream only guards the upper end.
     change("src/tie/xtrans2.c", ("shade[(comb >> 11) > 15 ? 15 : comb >> 11]", "shade[comb < 0 ? 0 : (comb >> 11) > 15 ? 15 : comb >> 11]"))
     # A turned sprite at the edge of the picture wrote outside it. Upstream
-    # guards three of the four places that write.
+    # guards the other two places that write.
     change("src/tie/rotscale.c", ("screen_offset[xs];\n\t\t\t\t\t\t\t\t*plot = col;\n",
                                   "screen_offset[xs];\n\t\t\t\t\t\t\t\tif (plot >= buf_base && plot < buf_end)\n"
                                   "\t\t\t\t\t\t\t\t\t*plot = col;\n"))

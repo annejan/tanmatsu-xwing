@@ -30,12 +30,20 @@ Test build of commit 40c352f (its log says "dd14785-dirty"), 1,811,120 bytes, cr
 Not tested on the badge: a USB controller, volume keys, power button, pilots kept over runs, a tour
 mission, a long fight, the training levels, the screen for missing data.
 
+## Next badge slot
+
+Test builds: `make build GAME=xwing TEST=1` and `GAME=tie TEST=1`. Scripts, real time, own pilot `SWTEST`, copied to
+`autorun.txt` in the game's folder: `xw_badge_tour.txt` (113 s, registration to debriefing), `xw_badge_fight.txt` (333 s),
+`tie_badge_battle.txt`, `tie_badge_fight.txt`. Both short ones ran in real time on the PC. Then a real controller, the screen
+for missing data, and the release builds. TIE Fighter did not fit beside X-Wing in the first slot.
+
 ## What was tested on the PC
 
 - The same script gives the same checksum over all pictures in a 32-bit and a 64-bit build. The badge can be compared
   with it. X-Wing, `tools/scripts/xw_T5M18WB.txt`: label T5M18WB `caefa81873f7a00f`, mission starts
-  `e7b643aebda0a1f8`, mission `d4f7349d558bd759`. TIE Fighter, `tie_B11M1MW.txt`: menus `50b5c41d71c17395`, b11m1mw
-  `6b5ece3aa84ff8e3`, mission `88ccfbdc5f5e7933`.
+  `e7b643aebda0a1f8`, mission `d4f7349d558bd759`. TIE Fighter, `tie_B11M1MW.txt`: b11m1mw
+  `e00c5ec8a98cca6d`, mission `8de688b1d296547f` (32-bit, the same in three runs, with the guards of `prepare.py`). Its menus
+  differ from run to run. The 64-bit build was not run again after the guards.
 - Instructions a picture without sound (64-bit, -O2, measured): X-Wing T5M18WB 3.46 million; TIE Fighter B11M1MW 1.55
   million at 320x200 and 4.9 million at 640x480. Sound a second: 17.5 million (X-Wing), 43 million (TIE Fighter).
 - X-Wing: registration, a tour mission with launch, flight, hyperspace, landing and debriefing, the 8 training levels
@@ -56,7 +64,7 @@ mission, a long fight, the training levels, the screen for missing data.
   flight by controller. `prepare.py` guards it.
 - OpenTIE's 8-bit path for turned sprites (`rotscale.c`) wrote pixels outside the picture, into other memory, after about
   four minutes of fight (`tie_fight.txt`). The 16-bit path beside it has the check. `prepare.py` adds it to the 8-bit
-  path. On the badge this would have been a crash at some later moment. X-Wing's own version has the check.
+  path; the fight of 4.7 minutes then ran to its end with no report. On the badge this would have been a crash at some later moment. X-Wing's own version has the check.
 
 ## Decisions
 
