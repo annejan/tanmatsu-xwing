@@ -1,6 +1,29 @@
 # Notes: X-Wing and TIE Fighter on the Tanmatsu
 
-State: scouted on the PC (2026-12-26), verdicts and numbers in `SCOUT.md`. No port code, nothing on the badge.
+State (2026-12-26): both games run from their own menus on the PC in the port's own layer (`components/game`,
+`tools/host`), and both badge test builds link (X-Wing 1.81 MB, TIE Fighter 1.56 MB). **Nothing has run on the badge
+yet.** `SCOUT.md` has the scout's verdicts and numbers.
+
+## What was tested on the PC
+
+- The same script gives the same checksum over all pictures in a 32-bit and a 64-bit build. The badge can be compared
+  with it. X-Wing, `tools/scripts/xw_T5M18WB.txt`: label T5M18WB `caefa81873f7a00f`, mission starts
+  `e7b643aebda0a1f8`, mission `d4f7349d558bd759`. TIE Fighter, `tie_B11M1MW.txt`: menus `50b5c41d71c17395`, b11m1mw
+  `6b5ece3aa84ff8e3`, mission `88ccfbdc5f5e7933`.
+- Instructions a picture without sound (64-bit, -O2, measured): X-Wing T5M18WB 3.46 million; TIE Fighter B11M1MW 1.55
+  million at 320x200 and 4.9 million at 640x480. Sound a second: 17.5 million (X-Wing), 43 million (TIE Fighter).
+- X-Wing: registration, a tour mission with launch, flight, hyperspace, landing and debriefing, the 8 training levels
+  from the training room, map and damage, 4.7 minutes of fight. TIE Fighter: registration, battle 1 mission 1 from
+  briefing to the return, settings, pause. No mission was won by script.
+- Address and undefined-behaviour sanitizers: clean for X-Wing's fight and tour, and TIE Fighter's battle.
+
+## Decisions
+
+- One layer for both games; `components/game/prepare.py` changes copies of engine files, never the submodules.
+- The apps read GOG's CD image as it is: two files a game, no unpacking, and no folder listing on the card.
+- Steering: held arrows are a stick with a ramp. The engines see one game controller.
+- Escape in flight opens the port's own settings, as upstream's engines do.
+- TIE Fighter leaves its menu pointer to the host: `draw_pointer` in `sw_game_tie.c`.
 
 ## Facts for the next session
 
@@ -13,10 +36,11 @@ State: scouted on the PC (2026-12-26), verdicts and numbers in `SCOUT.md`. No po
 - `pc/*_stubs.c` are made by `pc/stubs.sh`; each stub reports its first call.
 - Escape opens upstream's settings page and the game waits for ever. Skip a film with a click.
 
-## Open for the human
+## Answers of the human
 
-- Publish or not: see `SCOUT.md`, section 7.
-- X-Wing first, as proposed?
+- Port wanted, X-Wing first, then TIE Fighter.
+- Publishing: "it also doens't stop us from publishing since Lucasrarts are heavy into keeping the retro games alive".
+  The README states the facts about the origin. A release waits for a test play.
 
 ## Lessons for the skill
 
@@ -51,3 +75,11 @@ State: scouted on the PC (2026-12-26), verdicts and numbers in `SCOUT.md`. No po
   Belongs: choosing.md.
 - Space simulators of the DOS age may have no key for steering at all. Check the key map in the scout: the port
   must make a stick out of held keys. Source: `OpenXW/resources/config.yaml`. Badge: no. Belongs: input.md.
+- A port that replaces an engine's frame loop must copy its small calls too. OpenTIE's remaster draws the menu pointer
+  and calls `TieInput_UpdateCursor`; without them the menus had no pointer. Source: `sw_game_tie.c`. Badge: no.
+  Belongs: porting.md.
+- Give the PC build and the badge build the same fixed step, constant `time()`, `-ffp-contract=off` and `-fwrapv`: a
+  checksum over all pictures then compares the two CPUs. 32-bit and 64-bit x86 agree. Source: `tools/host`. Badge: not
+  yet. Belongs: diagnostics.md.
+- GOG's `game.gog` is a raw CD image and the engine's own ISO reader takes it: nothing to unpack for the player.
+  Source: `README.md`. Badge: not yet. Belongs: release.md.
