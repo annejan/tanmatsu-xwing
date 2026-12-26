@@ -1,0 +1,57 @@
+0 step 33333
+0 remove user/ACE.TFR
+30 click
++60 click
++60 click
++40 click
++80 click
++80 click
++200 key Return
++100 type ACE
++30 label a0.ppm
++6 key Return
++40 label a1.ppm
++40 label a2.ppm
++6 mouse 220 160
++20 click
++150 mouse 580 300
++3 mouse 600 260
++12 click
++100 mouse 440 300
++12 shot s0.ppm
++3 click
++60 shot t0.ppm
++60 shot t1.ppm
++60 shot t2.ppm
++60 shot t3.ppm
++60 shot t4.ppm
++60 shot t5.ppm
++3 down Down
++20 down Right
++40 up Down
++1 up Right
++2 shot u0.ppm
++3 fire 60
++30 shot u1.ppm
++3 key M
++40 shot u2.ppm
++3 key Escape
++20 shot u3.ppm
++3 key Escape
++20 shot u4.ppm
++5 key Escape
++20 key H
++60 shot v0.ppm
++60 key Space
++60 shot v01.ppm
++60 shot v02.ppm
++60 shot v03.ppm
++60 shot v04.ppm
++60 shot v05.ppm
++60 shot v06.ppm
++60 shot v07.ppm
++60 shot v08.ppm
++60 shot v09.ppm
++60 shot v10.ppm
++60 shot v11.ppm
++1 quit
