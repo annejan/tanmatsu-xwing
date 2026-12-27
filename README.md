@@ -8,8 +8,8 @@ X-Wing* (1994) and *Star Wars: TIE Fighter* (1995), on the
 One repository, two apps. The CPU draws the flights the way it did under DOS.
 
 **Status:** X-Wing was flown by hand on the badge, with the keyboard, a USB
-mouse and a USB game controller. TIE Fighter has run on the badge by script
-only. `NOTES.md` lists what was tested.
+mouse and a USB game controller. TIE Fighter was played by hand
+with a USB game controller. `NOTES.md` lists what was tested.
 
 You need your own copy of each game. The apps and this repository contain no
 game data.
