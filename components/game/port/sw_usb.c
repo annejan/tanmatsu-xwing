@@ -6,6 +6,8 @@
 // each frame. USB keyboards go into the BSP's input queue (sw_keys.c). After
 // tanmatsu-darkforces.
 
+#include <string.h>
+
 #include "badge_hid_host.h"
 #include "bsp/input.h"
 #include "bsp/power.h"
@@ -55,9 +57,17 @@ void sw_usb_stop(void) {
     }
 }
 
+// What has to be shown before `now`: the other state of the buttons that went
+// down and up again, or up and down again, since `before`.
+static uint32_t between(uint32_t before, uint32_t now, uint32_t changed) { return before ^ (changed & ~(now ^ before)); }
+
+// HID counts left, right, middle; the games left, middle, right.
+static uint32_t mouse_buttons(uint32_t hid) { return (hid & 1) | (hid & 2) << 1 | (hid & 4) >> 1; }
+
 static void pump_mouse(const badge_hid_state_t* state) {
-    static int  x, y, scroll;
-    static bool seen;
+    static int      x, y, scroll;
+    static bool     seen;
+    static uint32_t before;
     if (!state->mouse_seen) {
         return;
     }
@@ -67,13 +77,10 @@ static void pump_mouse(const badge_hid_state_t* state) {
         y      = state->mouse_y;
         scroll = state->mouse_scroll;
     }
-    const uint8_t now     = state->mouse.buttons.val & 7;
-    const uint8_t changed = (state->mouse_pressed | state->mouse_released) & 7;
-    static uint8_t before;
-    // Down and up again since the last frame: show the other state first.
-    const uint8_t missed = changed & (uint8_t) ~(now ^ before);
-    if (missed != 0) {
-        sw_input_mouse(0, 0, 0, before ^ missed);
+    const uint32_t now   = mouse_buttons(state->mouse.buttons.val);
+    const uint32_t other = between(before, now, mouse_buttons(state->mouse_pressed | state->mouse_released));
+    if (other != before) {
+        sw_input_mouse(0, 0, 0, other);
     }
     sw_input_mouse(state->mouse_x - x, state->mouse_y - y, state->mouse_scroll - scroll, now);
     before = now;
@@ -82,21 +89,56 @@ static void pump_mouse(const badge_hid_state_t* state) {
     scroll = state->mouse_scroll;
 }
 
+// The state of badge_hid has the changes of the pad's numbered buttons, but
+// not of the cross and the analogue triggers. So each report is looked at
+// here (-Wl,--wrap), in the USB task.
+static portMUX_TYPE pad_lock = portMUX_INITIALIZER_UNLOCKED;
+static sw_pad_t     pad_now;
+static uint32_t     pad_changed;
+
+gamepad_report_t __real_handle_gamepad_event(const uint8_t* data, int length);
+gamepad_report_t __wrap_handle_gamepad_event(const uint8_t* data, int length) {
+    const gamepad_report_t report = __real_handle_gamepad_event(data, length);
+    if (report.valid) {
+        const sw_pad_t pad = sw_pad_from_report(&report);
+        taskENTER_CRITICAL(&pad_lock);
+        pad_changed |= pad.buttons ^ pad_now.buttons;
+        pad_now = pad;
+        taskEXIT_CRITICAL(&pad_lock);
+    }
+    return report;
+}
+
 static void pump_pad(const badge_hid_state_t* state) {
-    static bool was;
-    sw_pad_t    pad = {0};
+    static bool     was;
+    static uint32_t before;
     // Not device_connected: that is false after any device was unplugged.
-    const bool  is  = state->gamepad_seen;
+    const bool is = state->gamepad_seen;
     if (is && !state->gamepad.valid) {
         return;
     }
+    taskENTER_CRITICAL(&pad_lock);
+    if (!is) {
+        memset(&pad_now, 0, sizeof(pad_now));
+    }
+    const sw_pad_t pad     = pad_now;
+    const uint32_t changed = pad_changed;
+    pad_changed            = 0;
+    taskEXIT_CRITICAL(&pad_lock);
     if (is) {
-        pad = sw_pad_from_report(&state->gamepad);
+        const uint32_t other = between(before, pad.buttons, changed);
+        if (other != before) {
+            sw_pad_t first = pad;
+            first.lt = first.rt = 0;
+            first.buttons       = other;
+            sw_input_pad(&first);
+        }
+        sw_input_pad(&pad);
+    } else if (was) {
+        sw_input_pad(NULL);
     }
-    if (is || was) {
-        sw_input_pad(is ? &pad : NULL);
-    }
-    was = is;
+    before = pad.buttons;
+    was    = is;
 }
 
 void sw_usb_pump(void) {

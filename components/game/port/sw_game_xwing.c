@@ -29,6 +29,12 @@ static const char* state = "start";
 
 const char* sw_state(void) { return state; }
 
+uint16_t __real_XwControllerMapping_Modifiers(void);
+uint16_t __wrap_XwControllerMapping_Modifiers(void) {
+    const uint16_t now = __real_XwControllerMapping_Modifiers();
+    sw_input_looked(now);
+    return now;
+}
 bool sw_engine_flying(void) { return XwFlightSim_IsActive() && XwInput_GameplayActive(); }
 
 bool XwAudioOutput_Start(int rate, int channels, XwAudioRenderFunc render, void* user) {

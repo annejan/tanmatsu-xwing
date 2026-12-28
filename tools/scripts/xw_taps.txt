@@ -1,0 +1,57 @@
+0 step 33333
+0 remove user/SCOUT.PLT
+30 type SCOUT
++20 key Return
++120 mouse 34 264
++5 click
++80 mouse 292 137
++30 click
++90 click
++60 click
++60 click
++190 mouse 606 264
++20 click
++150 mouse 606 264
++20 click
++90 mouse 590 264
++20 click
++60 click
++60 click
++30 mission T5M18WB
++30 click
++150 must fly
++60 seen
++20 tap mouse 1
++20 tap mouse 1
++20 tap mouse 1
++20 tap mouse 1
++20 tap mouse 1
++20 seen
++20 tap mouse 4
++20 tap mouse 4
++20 tap mouse 4
++20 tap mouse 4
++20 tap mouse 4
++20 seen
++20 tap pad 40000000
++20 tap pad 40000000
++20 tap pad 40000000
++20 tap pad 40000000
++20 tap pad 40000000
++20 seen
++20 tap pad 80000000
++20 tap pad 80000000
++20 tap pad 80000000
++20 tap pad 80000000
++20 tap pad 80000000
++20 seen
++20 tap fire
++20 tap fire
++20 tap fire
++20 tap fire
++20 tap fire
++20 seen
++5 tap mouse 2
++20 shot nearest.ppm
++1 label taps
++1 quit

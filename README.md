@@ -82,8 +82,9 @@ stick of a game controller. The left space bar clicks.
 | Volume keys | volume |
 | Power button | leave the game |
 
-A USB mouse steers in flight as a stick that returns to the middle; its
-buttons fire and roll.
+A USB mouse steers in flight as a stick that returns to the middle. The left
+button fires, the right one rolls (a tap: target in the sight), and the middle
+one takes the nearest fighter.
 
 ## Game controller
 

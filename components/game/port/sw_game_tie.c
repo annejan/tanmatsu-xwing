@@ -40,6 +40,12 @@ static bool in_flight(void) {
 }
 // The map, the goals, the damage and so on: Escape leaves them.
 bool sw_engine_has_way_back(void) { return in_flight() && TieSnapshot_Current()->flight_screen != TIE_FLIGHT_SCREEN_NORMAL; }
+uint16_t __real_TieKeyboardMapping_ReadButtons(void);
+uint16_t __wrap_TieKeyboardMapping_ReadButtons(void) {
+    const uint16_t now = __real_TieKeyboardMapping_ReadButtons();
+    sw_input_looked(now);
+    return now;
+}
 bool sw_engine_flying(void) { return in_flight() && !sw_page_is_open(); }
 
 bool TieAudioOutput_Start(int rate, int channels, TieAudioRenderFunc render, void* user) {

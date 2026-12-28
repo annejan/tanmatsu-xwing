@@ -45,7 +45,7 @@ set(small_srcs ${ENGINE_SOURCES})
 list(FILTER small_srcs INCLUDE REGEX "/(aeron|landru|frontend|libyaml|config|storage|asset|compat|tie_formats|setup)/|aeron_src_")
 set_property(SOURCE ${small_srcs} APPEND PROPERTY COMPILE_OPTIONS -Os)
 
-foreach(w ${ENGINE_WRAPS} exit)
+foreach(w ${ENGINE_WRAPS} exit handle_gamepad_event)
     target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=${w}")
 endforeach()
 if(GAME STREQUAL "tie")

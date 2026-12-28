@@ -22,6 +22,7 @@ static inline sw_pad_t sw_pad_from_report(const gamepad_report_t* g) {
                 (uint32_t)g->buttons.select << BACK | (uint32_t)g->buttons.home << GUIDE | (uint32_t)g->buttons.start << START |
                 (uint32_t)g->buttons.l3 << LEFT_STICK | (uint32_t)g->buttons.r3 << RIGHT_STICK | (uint32_t)g->buttons.l1 << LEFT_SHOULDER |
                 (uint32_t)g->buttons.r1 << RIGHT_SHOULDER | (uint32_t)g->dpad_up << UP | (uint32_t)g->dpad_down << DOWN |
-                (uint32_t)g->dpad_left << LEFT | (uint32_t)g->dpad_right << RIGHT;
+                (uint32_t)g->dpad_left << LEFT | (uint32_t)g->dpad_right << RIGHT |
+                (p.rt > 0.4f ? SW_PAD_RT : 0) | (p.lt > 0.4f ? SW_PAD_LT : 0);
     return p;
 }

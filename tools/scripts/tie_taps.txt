@@ -1,0 +1,56 @@
+0 step 33333
+0 label start
++30 click
++60 click
++60 click
++40 click
++80 click
++80 click
++150 key S
++6 key C
++6 key O
++6 key U
++6 key T
++20 shot tv00.ppm
++6 key Return
++80 shot tv01.ppm
++10 label menus
++1 mission b11m1mw
++1 scene 3
++60 label b11m1mw
++150 must fly
++60 seen
++20 tap mouse 1
++20 tap mouse 1
++20 tap mouse 1
++20 tap mouse 1
++20 tap mouse 1
++20 seen
++20 tap mouse 4
++20 tap mouse 4
++20 tap mouse 4
++20 tap mouse 4
++20 tap mouse 4
++20 seen
++20 tap pad 40000000
++20 tap pad 40000000
++20 tap pad 40000000
++20 tap pad 40000000
++20 tap pad 40000000
++20 seen
++20 tap pad 80000000
++20 tap pad 80000000
++20 tap pad 80000000
++20 tap pad 80000000
++20 tap pad 80000000
++20 seen
++20 tap fire
++20 tap fire
++20 tap fire
++20 tap fire
++20 tap fire
++20 seen
++5 tap mouse 2
++20 shot nearest.ppm
++1 label taps
++1 quit

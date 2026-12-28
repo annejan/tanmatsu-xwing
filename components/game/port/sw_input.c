@@ -11,19 +11,21 @@
 #include <math.h>
 
 #include "sw_internal.h"
+#include "sw_latch.h"
 
 enum { KEY_RIGHT = 79, KEY_LEFT, KEY_DOWN, KEY_UP };
 #define PAD(button) (1u << AERON_GAMEPAD_BUTTON_##button)
 
 static bool     arrows[4];  // right, left, down, up
-static bool     triggers[2];
 static float    stick[2];   // from the arrows
 static float    pointer[2], pointer_speed;
 static bool     flying;
 static sw_pad_t pad;
 static int      repeat_key;
 static int32_t  repeat_in;
-static uint32_t mouse_buttons;
+static sw_latch_t mouse, buttons, triggers;  // of the mouse, the controller, the space bars
+static bool     looked;
+static unsigned seen_buttons, seen_presses[2];
 static float    mouse_stick[2];
 static int      click_frames;
 
@@ -113,12 +115,22 @@ void sw_input_key(int key, bool down) {
     }
 }
 
-void sw_input_trigger(int which, bool down) { triggers[which & 1] = down; }
+void sw_input_trigger(int which, bool down) {
+    const uint32_t bit = 1u << (which & 1);
+    sw_latch_set(&triggers, down ? triggers.held | bit : triggers.held & ~bit);
+}
+
+void sw_input_looked(unsigned now) {
+    looked = true;
+    for (int i = 0; i < 2; i++) { seen_presses[i] += (now & ~seen_buttons) >> i & 1; }
+    seen_buttons = now;
+}
+unsigned sw_input_seen_presses(int which) { return seen_presses[which & 1]; }
 
 void sw_input_release_all(void) {
     for (int k = 1; k < AERON_KEY_COUNT; k++) { key_event(k, false, false); }
     memset(arrows, 0, sizeof(arrows));
-    memset(triggers, 0, sizeof(triggers));
+    memset(&triggers, 0, sizeof(triggers));
     repeat_key = 0;
 }
 
@@ -151,7 +163,7 @@ static void move_pointer(float dx, float dy) {
     m->y = m->raw_y;
 }
 
-void sw_input_mouse(int dx, int dy, int wheel, uint32_t buttons) {
+void sw_input_mouse(int dx, int dy, int wheel, uint32_t now) {
     AeronMouseSnapshot* m = &g_aeron.input.mouse;
     const float scale = (float)sw_settings.sensitivity / 100.0f;
     // In flight the mouse is a stick that goes back to the centre.
@@ -159,7 +171,7 @@ void sw_input_mouse(int dx, int dy, int wheel, uint32_t buttons) {
     mouse_stick[1] = clamp(mouse_stick[1] + (float)dy * scale * 0.006f);
     m->wheel_y += wheel;
     if (!flying) { move_pointer((float)dx * (float)g_aeron.logical_width / 640.0f, (float)dy * (float)g_aeron.logical_width / 640.0f); }
-    mouse_buttons = buttons;
+    sw_latch_set(&mouse, now);
 }
 
 // ---- controller ----
@@ -167,8 +179,11 @@ void sw_input_mouse(int dx, int dy, int wheel, uint32_t buttons) {
 void sw_input_pad(const sw_pad_t* now) {
     if (now != NULL) {
         pad = *now;
+        sw_latch_set(&buttons, pad.buttons | (pad.rt > 0.4f ? SW_PAD_RT : 0) | (pad.lt > 0.4f ? SW_PAD_LT : 0));
     } else {
         memset(&pad, 0, sizeof(pad));
+        sw_latch_set(&buttons, 0);
+        sw_latch_drop(&buttons);
     }
 }
 
@@ -210,7 +225,7 @@ static void set_controller(AeronInputSnapshot* in, float seconds) {
         c->gamepad_available_axes    = (1u << AERON_GAMEPAD_AXIS_COUNT) - 1;
         c->gamepad_available_buttons = (1u << 15) - 1;
     }
-    const uint32_t seen = sw_pad_frame(pad.buttons, flying);
+    const uint32_t seen = sw_pad_frame(buttons.out & ~(SW_PAD_RT | SW_PAD_LT), flying);
     steer(0, flying ? arrows[0] - arrows[1] : 0, seconds);
     steer(1, flying ? (arrows[2] - arrows[3]) * (sw_settings.invert ? -1 : 1) : 0, seconds);
     c->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTX]         = axis(stick[0] + mouse_stick[0] + sw_pad_curve(pad.lx));
@@ -221,9 +236,9 @@ static void set_controller(AeronInputSnapshot* in, float seconds) {
     c->gamepad_axes[AERON_GAMEPAD_AXIS_RIGHT_TRIGGER] = 0;
     uint32_t now = seen;
     if (flying) {
-        now |= (triggers[0] || pad.rt > 0.4f || (mouse_buttons & AERON_MOUSE_BUTTON_LEFT) ? PAD(SOUTH) : 0) |
-               (triggers[1] || pad.lt > 0.4f || (mouse_buttons & AERON_MOUSE_BUTTON_RIGHT) ? PAD(EAST) : 0) |
-               (mouse_buttons & AERON_MOUSE_BUTTON_MIDDLE ? PAD(NORTH) : 0);
+        now |= ((triggers.out & 1) || (buttons.out & SW_PAD_RT) || (mouse.out & AERON_MOUSE_BUTTON_LEFT) ? PAD(SOUTH) : 0) |
+               ((triggers.out & 2) || (buttons.out & SW_PAD_LT) || (mouse.out & AERON_MOUSE_BUTTON_RIGHT) ? PAD(EAST) : 0) |
+               (mouse.out & AERON_MOUSE_BUTTON_MIDDLE ? PAD(NORTH) : 0);
         const float keep = 1 - seconds * 2.5f;
         mouse_stick[0] *= keep;
         mouse_stick[1] *= keep;
@@ -243,16 +258,23 @@ void sw_input_frame(AeronInputSnapshot* in, int32_t delta_us) {
     if (now != flying) {
         // What was held in the menu is not held in flight.
         flying = now;
-        memset(triggers, 0, sizeof(triggers));
+        memset(&triggers, 0, sizeof(triggers));
+        sw_latch_drop(&mouse);
+        sw_latch_drop(&buttons);
         stick[0] = stick[1] = 0;
     }
+    // In flight the games have more frames than looks. The menus keep a press.
+    sw_latch_frame(&mouse, looked || !flying, delta_us);
+    sw_latch_frame(&buttons, looked || !flying, delta_us);
+    sw_latch_frame(&triggers, looked || !flying, delta_us);
+    looked = false;
     if (repeat_key != 0 && (repeat_in -= delta_us) <= 0) {
         repeat_in = 45000;
         key_event(repeat_key, true, true);
     }
-    uint32_t buttons = mouse_buttons;
+    uint32_t clicks = mouse.out;
     if (!flying) {
-        const uint32_t b = pad.buttons;
+        const uint32_t b = buttons.out;
         const int x = arrows[0] - arrows[1] + (b & PAD(DPAD_RIGHT) ? 1 : 0) - (b & PAD(DPAD_LEFT) ? 1 : 0);
         const int y = arrows[2] - arrows[3] + (b & PAD(DPAD_DOWN) ? 1 : 0) - (b & PAD(DPAD_UP) ? 1 : 0);
         const float px = sw_pad_curve(pad.lx), py = sw_pad_curve(pad.ly);
@@ -265,14 +287,14 @@ void sw_input_frame(AeronInputSnapshot* in, int32_t delta_us) {
         } else {
             pointer_speed = 0;
         }
-        buttons |= (triggers[0] || (b & PAD(SOUTH)) != 0 || pad.rt > 0.4f ? AERON_MOUSE_BUTTON_LEFT : 0) |
-                   (triggers[1] || pad.lt > 0.4f ? AERON_MOUSE_BUTTON_RIGHT : 0);
+        clicks |= ((triggers.out & 1) || (b & (PAD(SOUTH) | SW_PAD_RT)) != 0 ? AERON_MOUSE_BUTTON_LEFT : 0) |
+                  ((triggers.out & 2) || (b & SW_PAD_LT) ? AERON_MOUSE_BUTTON_RIGHT : 0);
     }
     if (click_frames > 0) {  // first a few frames above it, then the button
-        if (--click_frames < 3) { buttons |= AERON_MOUSE_BUTTON_LEFT; }
-        if (click_frames == 0) { buttons = 0; }
+        if (--click_frames < 3) { clicks |= AERON_MOUSE_BUTTON_LEFT; }
+        if (click_frames == 0) { clicks = 0; }
     }
-    set_buttons(flying ? 0 : buttons);
+    set_buttons(flying ? 0 : clicks);
     in->mouse.inside_content = 1;
     set_controller(in, seconds);
 }

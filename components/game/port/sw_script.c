@@ -19,6 +19,9 @@
 //   +5 shot name.ppm       the picture, in the game's folder
 //   +5 label text          a line in the log, with the numbers since the last
 //   +5 remove user/A.PLT   a file in the game's folder, for the same start each time
+//   +5 tap mouse 1         down and up between two frames: 1 left, 2 middle, 4 right; also
+//                          tap pad 40000000 (hexadecimal, SW_PAD_RT) and tap fire
+//   +5 seen                how often the game saw fire and roll go down, in the log
 //   +5 must fly            ends the script when no flight is under way
 //   +5 quit
 #include <time.h>
@@ -130,6 +133,19 @@ static void command(char* l) {
     } else if (strcmp(l, "click") == 0) {
         sw_input_mouse(0, 0, 0, 1);
         click_down = true;
+    } else if (sscanf(l, "tap mouse %d", &n) == 1) {  // down and up between two frames
+        sw_input_mouse(0, 0, 0, (uint32_t)n);
+        sw_input_mouse(0, 0, 0, 0);
+    } else if (sscanf(l, "tap pad %x", (unsigned*)&n) == 1) {
+        const sw_pad_t down = {.buttons = (uint32_t)n}, up = {0};
+        sw_input_pad(&down);
+        sw_input_pad(&up);
+    } else if (strcmp(l, "tap fire") == 0) {
+        sw_input_trigger(0, true);
+        sw_input_trigger(0, false);
+    } else if (strcmp(l, "seen") == 0) {
+        Aeron_LogInfo("script", "at %d the game has seen fire %u and roll %u times", (int)(clock_us / 33333), sw_input_seen_presses(0),
+                      sw_input_seen_presses(1));
     } else if (strcmp(l, "must fly") == 0) {  // the keys of a fight do harm in the menus: Backspace deletes a pilot
         if (!sw_engine_flying()) {
             Aeron_LogInfo("script", "not in flight at %d: the script ends", (int)(clock_us / 33333));

@@ -64,6 +64,19 @@ script, in real time. Each came back to the launcher by itself, but for the one 
 - TIE Fighter makes a pilot without a name (`.tfr`) when Return is pressed on an empty name. The PC does the same.
 TIE Fighter in 640x480 has not run on the badge.
 
+## 0.1.1: the buttons (2026-12-29, PC only, nobody has tried it on the badge)
+
+- Two faults of 0.1.0, found by reading. HID counts the mouse's buttons left, right, middle; the engines left, middle, right:
+  right and middle had changed places. And `sw_usb.c` told of a quick click in two calls, of which the second wrote over the
+  first before the game looked. The space bars and the controller had the same fault.
+- `sw_latch.h` keeps each change until the game has looked. X-Wing's engine keeps a press itself; TIE Fighter's does not for a
+  controller, and in flight it has frames in which it does not look. So `--wrap` on the function that reads fire and roll tells
+  the port of each look. After 250 ms without one the change ends anyway.
+- The state of badge_hid has no changes of the cross and the analogue triggers: `--wrap=handle_gamepad_event` sees each report.
+- `tools/host/input_test.sh`: from the USB state to what the engines read, 29 checks a game. 0.1.0 fails 22 of them, this
+  version none (give it another version's `port` folder). In the real engines, `xw_taps.txt` and `tie_taps.txt`: five taps
+  each of the mouse's left and right, both triggers and the space bar, each seen by the game once.
+
 ## What was tested on the PC
 
 - The same script gives the same checksum over all pictures in a 32-bit and a 64-bit build. The badge can be compared
@@ -188,3 +201,9 @@ TIE Fighter in 640x480 has not run on the badge.
   `must fly`. Badge: yes. Belongs: diagnostics.md.
 - Look at the error screen itself, not only at its text in the log: `pax_draw_text` does not break lines. Dump the pax buffer
   to a file in a throwaway build with another data folder. Source: `main.c`, `wrap`. Badge: yes. Belongs: diagnostics.md.
+- HID's mouse buttons are 1 left, 2 right, 4 middle. SDL and engines after it have 1 left, 2 middle, 4 right. Test each button
+  by its own effect: left and movement work, so the swap does not show. Source: `sw_usb.c`. Badge: no. Belongs: input.md.
+- Two calls for a press and its release do nothing when the receiver only stores the last state. Keep each change until the
+  game has looked, and ask the engine when it looks: a frame of the port is not a look of the game. The same for the
+  controller's triggers and cross, and for keys that act as buttons. "Let go and pressed again" must end as held. Source:
+  `sw_latch.h`, `tools/host/input_test.c`. Badge: no. Belongs: input.md.

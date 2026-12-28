@@ -50,14 +50,20 @@ bool sw_engine_flying(void);
 // Keys have SDL's scancodes (USB HID usages). From the game's task.
 void sw_input_key(int key, bool down);
 void sw_input_release_all(void);
-void sw_input_mouse(int dx, int dy, int wheel, uint32_t buttons);  // 1 left, 2 middle, 4 right
+/// Buttons: 1 left, 2 middle, 4 right (AERON_MOUSE_BUTTON_*). For a press and
+/// its release since the last frame, two calls: the game sees both.
+void sw_input_mouse(int dx, int dy, int wheel, uint32_t buttons);
 /// Left and right space bar: fire and roll in flight, buttons in the menus.
 void sw_input_trigger(int which, bool down);
 typedef struct {
     float    lx, ly, rx, ry, lt, rt;  // down and right are positive
-    uint32_t buttons;                 // AeronGamepadButton
+    uint32_t buttons;                 // AeronGamepadButton, and the two below
 } sw_pad_t;
-void sw_input_pad(const sw_pad_t* pad);  // NULL: unplugged
+#define SW_PAD_RT (1u << 30)  // a trigger that is pulled far enough to be a button
+#define SW_PAD_LT (1u << 31)
+void sw_input_pad(const sw_pad_t* pad);  // NULL: unplugged. Twice, as the mouse
+/// The game has read fire and roll, as `buttons` (bits 0 and 1).
+void sw_input_looked(unsigned buttons);
 
 bool sw_script_load(const char* path);
 bool sw_script_active(void);

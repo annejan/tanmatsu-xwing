@@ -28,6 +28,8 @@ typedef struct {
 } sw_menu_keys_t;
 /// Clicks there, in the game's coordinates.
 void sw_input_click(int x, int y);
+/// How often fire (0) or roll (1) went down in the eyes of the game.
+unsigned sw_input_seen_presses(int which);
 /// What the player did on the settings page since the last frame.
 sw_menu_keys_t sw_input_menu(int32_t delta_us);
 

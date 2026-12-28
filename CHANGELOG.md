@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- USB mouse: the right and the middle button had changed places. The right
+  button rolls (a tap: target in the sight), the middle one takes the nearest
+  fighter.
+- A quick click or tap is no longer lost. That goes for the mouse, the
+  controller's buttons and triggers, and the space bar, in the menus and in
+  flight.
+
 ## 0.1.0
 
 The first release: two apps.

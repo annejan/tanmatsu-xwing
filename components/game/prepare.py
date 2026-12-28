@@ -244,5 +244,5 @@ write("engine.cmake", f"set(ENGINE_SOURCES\n    {quoted(full + sources_extra)})\
       f"set(ENGINE_RECOVERED\n    {quoted(old)})\n"
       f"set(ENGINE_INCLUDES\n    {quoted([f'{E}/{i}' for i in includes])})\n"
       f"set(ENGINE_DEFINES\n    {quoted(defines)})\n"
-      f"set(ENGINE_WRAPS\n    {quoted(wraps + ["time"])})\n")
+      f"set(ENGINE_WRAPS\n    {quoted(wraps + ["time", "XwControllerMapping_Modifiers" if XW else "TieKeyboardMapping_ReadButtons"])})\n")
 print(f"{game}: {len(full)} files, {len(changed)} changed, {len(wraps)} iMUSE calls locked; not locked: {' '.join(sorted(missing))}")
