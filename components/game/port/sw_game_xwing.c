@@ -6,6 +6,7 @@
 #include "sw_embedded.h"
 #include "sw_internal.h"
 #include "sw_page.h"
+#include "xw/flight/player/user.h"
 #include "xw/flight/shell_flight.h"
 #include "xw/frontend/shellext.h"
 #include "xw/frontend/shipext.h"
@@ -42,10 +43,25 @@ bool XwAudioOutput_Start(int rate, int channels, XwAudioRenderFunc render, void*
 }
 void XwAudioOutput_Stop(void) { sw_sound_stop(); }
 
+int sw_game_target(void) {
+    const uint16_t t = g_playerFlightState.currentTargetObjectIdx;
+    return !sw_engine_flying() || t == XW_PLAYER_NO_TARGET ? -1 : t;
+}
+
+static void fly_safe(void);
+
 bool sw_game_command(const char* line) {
     if (strncmp(line, "mission ", 8) == 0) {
         Aeron_LogInfo("script", "mission %s in place of %s", line + 8, g_shellMissionName);
         strcpy(g_shellMissionName, line + 8);
+        return true;
+    }
+    if (strcmp(line, "target none") == 0) {
+        g_playerFlightState.currentTargetObjectIdx = XW_PLAYER_NO_TARGET;
+        return true;
+    }
+    if (strcmp(line, "safe") == 0) {
+        fly_safe();
         return true;
     }
     int level;
@@ -116,6 +132,13 @@ static void page_closes(void) {
     sw_settings_changed();
     sw_settings_flush();
     sw_page_close();
+}
+
+/// As the settings page does it, for a script.
+static void fly_safe(void) {
+    page_opens();
+    draft.player_invulnerable = 1;
+    page_closes();
 }
 
 bool sw_engine_has_way_back(void) {

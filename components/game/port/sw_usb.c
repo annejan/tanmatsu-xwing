@@ -141,7 +141,19 @@ static void pump_pad(const badge_hid_state_t* state) {
     was    = is;
 }
 
+#ifdef SW_USB_TEST
+bool sw_usb_test_take(badge_hid_state_t* out);
+#endif
+
 void sw_usb_pump(void) {
+#ifdef SW_USB_TEST
+    static badge_hid_state_t made_up;
+    if (sw_usb_test_take(&made_up)) {
+        pump_mouse(&made_up);
+        pump_pad(&made_up);
+        return;
+    }
+#endif
     if (!started) {
         return;
     }

@@ -1,0 +1,131 @@
+0 remove user/SWBOT.TFR
+0 label start
++30 usb tap mouse 1
++60 usb tap mouse 1
++60 usb tap pad 1
++40 usb tap pad 0 0 255
++80 usb tap mouse 1
++80 usb tap mouse 1
++60 check left=6 middle=0 right=0
++140 key Return
++100 type SWBOT
++30 shot name.ppm
++6 key Return
++60 usb tap mouse 2
++10 usb tap mouse 4
++10 check left=0 middle=1 right=1
++10 label menus
++1 mission b11m1mw
++1 scene 3
++60 label b11m1mw
++60 forget
++0 label loading
++0 must fly
++0 safe
++0 shot flight.ppm
++15 label picture
++5 check fire=0
++20 usb tap mouse 1
++20 usb tap mouse 1
++20 usb tap mouse 1
++20 usb tap mouse 1
++20 usb tap mouse 1
++20 check fire=5 roll=0
++20 usb tap mouse 2
++20 usb tap mouse 2
++20 usb tap mouse 2
++20 usb tap mouse 2
++20 usb tap mouse 2
++20 check fire=0 roll=5
++20 usb tap pad 0 0 255
++20 usb tap pad 0 0 255
++20 usb tap pad 0 0 255
++20 usb tap pad 0 0 255
++20 usb tap pad 0 0 255
++20 check fire=5 roll=0
++20 usb tap pad 0 255 0
++20 usb tap pad 0 255 0
++20 usb tap pad 0 255 0
++20 usb tap pad 0 255 0
++20 usb tap pad 0 255 0
++20 check fire=0 roll=5
++20 tap fire
++20 tap fire
++20 tap fire
++20 tap fire
++20 tap fire
++20 check fire=5 roll=0
++10 usb mouse 1
++20 usb mouse 0
++0 usb mouse 1
++20 usb mouse 0
++15 check fire=2 roll=0
++10 usb pad 0 128 128 0 255
++20 usb pad 0 128 128 0 0
++0 usb pad 0 128 128 0 255
++20 usb pad 0 128 128 0 0
++15 check fire=2 roll=0
++10 usb mouse 2
++30 usb mouse 0
++15 check fire=0 roll=1
++5 target none
++5 check target=0
++5 usb tap mouse 4
++25 check fire=0 roll=0 target=1
++5 target none
++5 check target=0
++5 usb mouse 4
++15 usb mouse 0
++20 check fire=0 roll=0 target=1
++5 target none
++5 check target=0
++5 usb tap pad 4000
++25 check fire=0 roll=0 target=1
++0 label buttons
++5 usb mouse 1 60 0
++10 usb mouse 1 60 20
++10 usb mouse 0 0 0
++5 usb pad 0 40 128 0 0
++20 usb pad 0 128 90 0 255
++15 usb pad 0 128 128 0 0
++10 usb tap mouse 4
++5 usb mouse 1 60 0
++10 usb mouse 1 60 20
++10 usb mouse 0 0 0
++5 usb pad 0 40 128 0 0
++20 usb pad 0 128 90 0 255
++15 usb pad 0 128 128 0 0
++10 usb tap mouse 4
++5 usb mouse 1 60 0
++10 usb mouse 1 60 20
++10 usb mouse 0 0 0
++5 usb pad 0 40 128 0 0
++20 usb pad 0 128 90 0 255
++15 usb pad 0 128 128 0 0
++10 usb tap mouse 4
++5 usb mouse 1 60 0
++10 usb mouse 1 60 20
++10 usb mouse 0 0 0
++5 usb pad 0 40 128 0 0
++20 usb pad 0 128 90 0 255
++15 usb pad 0 128 128 0 0
++10 usb tap mouse 4
++5 usb mouse 1 60 0
++10 usb mouse 1 60 20
++10 usb mouse 0 0 0
++5 usb pad 0 40 128 0 0
++20 usb pad 0 128 90 0 255
++15 usb pad 0 128 128 0 0
++10 usb tap mouse 4
++5 usb mouse 1 60 0
++10 usb mouse 1 60 20
++10 usb mouse 0 0 0
++5 usb pad 0 40 128 0 0
++20 usb pad 0 128 90 0 255
++15 usb pad 0 128 128 0 0
++10 usb tap mouse 4
++10 label steering
++0 check target=1
++0 shot end.ppm
++15 result
++5 quit

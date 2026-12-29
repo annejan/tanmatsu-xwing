@@ -25,7 +25,8 @@ static int      repeat_key;
 static int32_t  repeat_in;
 static sw_latch_t mouse, buttons, triggers;  // of the mouse, the controller, the space bars
 static bool     looked;
-static unsigned seen_buttons, seen_presses[2];
+static unsigned seen_buttons;
+unsigned        sw_input_seen[SW_SEEN];
 static float    mouse_stick[2];
 static int      click_frames;
 
@@ -122,10 +123,9 @@ void sw_input_trigger(int which, bool down) {
 
 void sw_input_looked(unsigned now) {
     looked = true;
-    for (int i = 0; i < 2; i++) { seen_presses[i] += (now & ~seen_buttons) >> i & 1; }
+    for (int i = 0; i < 2; i++) { sw_input_seen[SW_FIRE + i] += (now & ~seen_buttons) >> i & 1; }
     seen_buttons = now;
 }
-unsigned sw_input_seen_presses(int which) { return seen_presses[which & 1]; }
 
 void sw_input_release_all(void) {
     for (int k = 1; k < AERON_KEY_COUNT; k++) { key_event(k, false, false); }
@@ -140,6 +140,7 @@ static float clamp(float v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
 
 static void set_buttons(uint32_t now) {
     AeronMouseSnapshot* m = &g_aeron.input.mouse;
+    for (int i = 0; i < 3; i++) { sw_input_seen[SW_LEFT + i] += (now & ~m->buttons) >> i & 1; }
     m->pressed_buttons |= now & ~m->buttons;
     m->released_buttons |= m->buttons & ~now;
     m->buttons = now;

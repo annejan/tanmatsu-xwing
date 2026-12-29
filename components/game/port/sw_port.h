@@ -42,6 +42,8 @@ void sw_platform_fatal(const char* message) __attribute__((noreturn));
 
 /// Runs the game with its files in `folder`. False: `error` says why.
 bool sw_engine_run(const char* folder, char* error, size_t size);
+/// Before that: where the player's files go ("user" in it), if not `folder`.
+void sw_files_user_folder(const char* folder);
 /// Asks the game to stop. From any task.
 void sw_engine_quit(void);
 /// In a mission, where the arrows steer. Otherwise they move the pointer.
@@ -66,6 +68,16 @@ void sw_input_pad(const sw_pad_t* pad);  // NULL: unplugged. Twice, as the mouse
 void sw_input_looked(unsigned buttons);
 
 bool sw_script_load(const char* path);
+/// A script in the app; its pictures go to `folder`.
+bool sw_script_text(const char* text, const char* folder);
+#ifdef SW_USB_TEST
+/// One report of a made-up USB mouse (HID's buttons: 1 left, 2 right, 4
+/// middle) or controller (sticks and triggers 0 to 255), sw_usb_test.c.
+bool sw_usb_test_mouse(unsigned buttons, int dx, int dy);
+bool sw_usb_test_pad(unsigned buttons, int lx, int ly, int lt, int rt);
+#endif
+/// What the display did since the last call, for the script's labels.
+void sw_platform_note(char* text, size_t size);
 bool sw_script_active(void);
 
 typedef struct {

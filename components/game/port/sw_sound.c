@@ -3,9 +3,12 @@
 //
 // The audio task (tpk_audio, second core) calls the game's mixer.
 
+#include <string.h>
+
 #include "sdkconfig.h"
 #include "sw_port.h"
 #include "sw_tanmatsu.h"
+#include "bsp/audio.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
@@ -45,6 +48,9 @@ static void fill(int16_t* samples, int frames) {
         const int v = samples[i] < 0 ? -samples[i] : samples[i];
         if (v > counters.peak) { counters.peak = v; }
     }
+#ifdef SW_AUTORUN
+    memset(samples, 0, (size_t)frames * 4);  // people may sleep beside the badge
+#endif
     if ((counters.blocks & 255) == 1) { counters.stack = uxTaskGetStackHighWaterMark(NULL); }
 #endif
 }
@@ -58,6 +64,9 @@ bool sw_sound_start(int rate, sw_render_fn fn, void* user) {
         render_user = user;
         running = tpk_audio_start(fill) == ESP_OK;
         tpk_audio_set_volume(sw_settings.volume);
+#ifdef SW_AUTORUN
+        bsp_audio_set_amplifier(false);
+#endif
     }
     return running;
 }

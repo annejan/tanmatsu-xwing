@@ -48,7 +48,7 @@ static block_t* blocks;
 static uint8_t* block_memory;
 static int      block_count;
 static uint32_t use_clock, read_bytes, read_us;
-static char     root[128];
+static char     root[128], user_root[128];
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
 struct SDL_IOStream {
@@ -189,6 +189,8 @@ bool sw_files_start(const char* folder) {
     scan(first, 0);
     return true;
 }
+
+void sw_files_user_folder(const char* folder) { sw_strlcpy(user_root, folder, sizeof(user_root)); }
 
 void sw_files_embed(const char* path, const void* data, size_t size) {
     // The folders on the way, without the last part.
@@ -592,7 +594,7 @@ char* SDL_GetPrefPath(const char* org, const char* app) {
     (void)org;
     (void)app;
     char path[160];
-    snprintf(path, sizeof(path), "%s/user", root);
+    snprintf(path, sizeof(path), "%s/user", user_root[0] != 0 ? user_root : root);
     SDL_CreateDirectory(path);
     strcat(path, "/");
     return strdup(path);

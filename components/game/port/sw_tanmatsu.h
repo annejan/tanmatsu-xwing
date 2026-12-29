@@ -20,6 +20,16 @@ extern "C" {
 #define SW_FOLDER "/xwing"
 #endif
 #define SW_GAME_DIR SW_SD_MOUNT SW_FOLDER
+#ifdef SW_AUTORUN
+// The build that plays a script (Makefile): all that it writes goes here, and
+// it comes back to the launcher after this many seconds, whatever happens.
+#define SW_WRITE_DIR SW_GAME_DIR "/test"
+#define SW_AUTORUN_SECONDS 240
+void sw_refresh_note(char* text, size_t size);
+void sw_refresh_log(void);
+#else
+#define SW_WRITE_DIR SW_GAME_DIR
+#endif
 
 /// Shows a message, waits for a key and goes back to the launcher.
 typedef void (*sw_fatal_fn)(const char* message);

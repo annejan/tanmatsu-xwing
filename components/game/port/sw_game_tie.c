@@ -7,6 +7,7 @@
 #include "sw_embedded.h"
 #include "sw_internal.h"
 #include "sw_page.h"
+#include "tie/tie.h"
 #include "tie_app/config/app_config.h"
 #include "tie_app/setup/installation.h"
 #include "tie_runtime/audio/output.h"
@@ -53,12 +54,21 @@ bool TieAudioOutput_Start(int rate, int channels, TieAudioRenderFunc render, voi
 }
 void TieAudioOutput_Stop(void) { sw_sound_stop(); }
 
+enum { NO_TARGET = 0xffff };
+int sw_game_target(void) { return !sw_engine_flying() || pstate.target_obj_idx == NO_TARGET ? -1 : pstate.target_obj_idx; }
+
+static void fly_safe(void);
+
 bool sw_game_command(const char* line) {
     int n;
     if (strncmp(line, "mission ", 8) == 0) {
         shipext_Set_Mission_Name(line + 8);
     } else if (sscanf(line, "scene %d", &n) == 1) {
         xerror_Set_Landru_Exit((int16_t)n);
+    } else if (strcmp(line, "safe") == 0) {
+        fly_safe();
+    } else if (strcmp(line, "target none") == 0) {
+        pstate.target_obj_idx = NO_TARGET;
     } else {
         return false;
     }
@@ -123,6 +133,13 @@ static void page_closes(void) {
     sw_settings_changed();
     sw_settings_flush();
     sw_page_close();
+}
+
+/// As the settings page does it, for a script.
+static void fly_safe(void) {
+    page_opens();
+    safe = 1;
+    page_closes();
 }
 
 static bool shortcut(const AeronInputSnapshot* in, TieKeyboardShortcut wanted) {

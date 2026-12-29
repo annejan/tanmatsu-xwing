@@ -28,8 +28,10 @@ typedef struct {
 } sw_menu_keys_t;
 /// Clicks there, in the game's coordinates.
 void sw_input_click(int x, int y);
-/// How often fire (0) or roll (1) went down in the eyes of the game.
-unsigned sw_input_seen_presses(int which);
+/// How often fire and roll went down in the eyes of the game, and how often
+/// left, middle and right were given to its menus.
+enum { SW_FIRE, SW_ROLL, SW_LEFT, SW_MIDDLE, SW_RIGHT, SW_SEEN };
+extern unsigned sw_input_seen[SW_SEEN];
 /// What the player did on the settings page since the last frame.
 sw_menu_keys_t sw_input_menu(int32_t delta_us);
 
@@ -51,5 +53,7 @@ bool sw_engine_has_way_back(void);
 void sw_script_frame(int32_t delta_us);
 /// Script commands of one game. True: known.
 bool sw_game_command(const char* line);
+/// The number of the player's target, -1 for none.
+int sw_game_target(void);
 extern int sw_fixed_step_us;  // not 0: the game's clock steps by this much each frame
 extern char sw_shot_path[];   // write the next picture here

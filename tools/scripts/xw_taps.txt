@@ -20,38 +20,42 @@
 +30 mission T5M18WB
 +30 click
 +150 must fly
-+60 seen
++60 check left=0
 +20 tap mouse 1
 +20 tap mouse 1
 +20 tap mouse 1
 +20 tap mouse 1
 +20 tap mouse 1
-+20 seen
++20 check fire=5 roll=0
 +20 tap mouse 4
 +20 tap mouse 4
 +20 tap mouse 4
 +20 tap mouse 4
 +20 tap mouse 4
-+20 seen
++20 check fire=0 roll=5
 +20 tap pad 40000000
 +20 tap pad 40000000
 +20 tap pad 40000000
 +20 tap pad 40000000
 +20 tap pad 40000000
-+20 seen
++20 check fire=5 roll=0
 +20 tap pad 80000000
 +20 tap pad 80000000
 +20 tap pad 80000000
 +20 tap pad 80000000
 +20 tap pad 80000000
-+20 seen
++20 check fire=0 roll=5
 +20 tap fire
 +20 tap fire
 +20 tap fire
 +20 tap fire
 +20 tap fire
-+20 seen
++20 check fire=5 roll=0
++5 target none
++5 check target=0
 +5 tap mouse 2
 +20 shot nearest.ppm
++1 check target=1
 +1 label taps
++1 result
 +1 quit

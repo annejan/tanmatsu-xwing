@@ -43,6 +43,13 @@ ifeq ($(TEST), 1)
 VARIANT := -test
 VARIANT_SDKCONFIG := ;sdkconfigs/release;sdkconfigs/test
 endif
+# AUTORUN=tools/scripts/<name>.txt with TEST=1: the app plays that script as
+# soon as it starts, without sound, writes to the folder "test" in the game's
+# folder only and goes back to the launcher by itself.
+AUTORUN ?=
+ifneq ($(AUTORUN),)
+VARIANT := -autorun
+endif
 IDF_VERSION ?= v6.0.2
 BUILD ?= build/$(GAME)$(VARIANT)
 SDKCONFIG_DEFAULTS ?= sdkconfigs/general;sdkconfigs/$(DEVICE)$(VARIANT_SDKCONFIG)
@@ -64,7 +71,7 @@ else
 $(error "This port runs on the Tanmatsu only: DEVICE=tanmatsu")
 endif
 
-IDF_PARAMS := -B $(BUILD) -DGAME=$(GAME) -DSW_RELEASE=$(RELEASE) -DSW_TEST=$(TEST) -DDEVICE=$(DEVICE) -DSDKCONFIG_DEFAULTS="$(SDKCONFIG_DEFAULTS)" -DSDKCONFIG=$(SDKCONFIG) -DIDF_TARGET=$(IDF_TARGET)
+IDF_PARAMS := -B $(BUILD) -DGAME=$(GAME) -DSW_RELEASE=$(RELEASE) -DSW_TEST=$(TEST) -DSW_AUTORUN=$(AUTORUN) -DDEVICE=$(DEVICE) -DSDKCONFIG_DEFAULTS="$(SDKCONFIG_DEFAULTS)" -DSDKCONFIG=$(SDKCONFIG) -DIDF_TARGET=$(IDF_TARGET)
 
 export IDF_PATH
 export IDF_TOOLS_PATH

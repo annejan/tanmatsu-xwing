@@ -64,7 +64,7 @@ script, in real time. Each came back to the launcher by itself, but for the one 
 - TIE Fighter makes a pilot without a name (`.tfr`) when Return is pressed on an empty name. The PC does the same.
 TIE Fighter in 640x480 has not run on the badge.
 
-## 0.1.1: the buttons (2026-12-29, PC only, nobody has tried it on the badge)
+## 0.1.1: the buttons (2026-12-29, PC only so far, nobody has tried it by hand)
 
 - Two faults of 0.1.0, found by reading. HID counts the mouse's buttons left, right, middle; the engines left, middle, right:
   right and middle had changed places. And `sw_usb.c` told of a quick click in two calls, of which the second wrote over the
@@ -76,6 +76,20 @@ TIE Fighter in 640x480 has not run on the badge.
 - `tools/host/input_test.sh`: from the USB state to what the engines read, 29 checks a game. 0.1.0 fails 22 of them, this
   version none (give it another version's `port` folder). In the real engines, `xw_taps.txt` and `tie_taps.txt`: five taps
   each of the mouse's left and right, both triggers and the space bar, each seen by the game once.
+
+### The run on the badge with nobody there
+
+`make build GAME=xwing TEST=1 AUTORUN=tools/scripts/xw_autorun.txt` (and `GAME=tie`, `tie_autorun.txt`) makes an app that plays
+the script inside it as soon as it starts: menus, a flight of about 50 s, back to the launcher.
+
+- It makes no sound (zeros, amplifier off), reads the game's files from the game's folder and writes only to `test` in it:
+  `log.txt`, the pictures, and pilots and settings of its own. No key and no console is needed. After 240 s it leaves in any
+  case, and a message does not wait for a key.
+- `usb ...` in a script sends the bytes of a report of a made-up mouse or controller through badge_hid's decoder
+  (`sw_usb_test.c`), so the swapped buttons would show. `check` compares what the game saw. The log ends with
+  `RESULT: 18 good, 0 bad` and `AUTORUN done`.
+- `sw_refresh.c` counts the panel's late refreshes (more than 0.9 ms over the 16.7 ms).
+- On the PC, the same scripts in real time, twice each, the second time over the files of the first: 18 good, 0 bad in both games. On the badge: not run yet.
 
 ## What was tested on the PC
 
@@ -207,3 +221,7 @@ TIE Fighter in 640x480 has not run on the badge.
   game has looked, and ask the engine when it looks: a frame of the port is not a look of the game. The same for the
   controller's triggers and cross, and for keys that act as buttons. "Let go and pressed again" must end as held. Source:
   `sw_latch.h`, `tools/host/input_test.c`. Badge: no. Belongs: input.md.
+- When nobody will play a small fix, a script can stand in for the hand test: put the script in the app, feed made-up USB
+  reports to the badge's own decoder (not to the port's functions behind it, which would hide a swapped button), and let the app
+  compare what the engine saw. Rehearse it on the PC with the same folders as on the card: that
+  found faults of the script itself. Source: `sw_usb_test.c`, `xw_autorun.txt`. Badge: not yet. Belongs: unattended.md.

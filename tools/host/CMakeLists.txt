@@ -33,6 +33,17 @@ foreach(w ${ENGINE_WRAPS})
     target_link_options(game PRIVATE -Wl,--wrap=${w})
 endforeach()
 target_link_libraries(game PRIVATE m pthread)
+# The badge's USB side and its decoder, for the scripts' made-up mouse and
+# controller. A badge build fetches managed_components.
+set(HID ${COMPONENT}/../../managed_components/badgeteam__hid-host)
+set(KIT ${COMPONENT}/../../port-kit/components/tpk_badge_hid)
+if(EXISTS ${HID}/src/hid_layout.c)
+    target_sources(game PRIVATE ${COMPONENT}/port/sw_usb.c ${COMPONENT}/port/sw_usb_test.c ${KIT}/src/badge_hid_drivers.c
+        ${HID}/src/hid_layout.c ${HID}/src/hid_gamepad.c)
+    target_include_directories(game PRIVATE stubs ${KIT}/include ${HID}/include)
+    target_compile_definitions(game PRIVATE SW_USB_TEST=1)
+    target_link_options(game PRIVATE -Wl,--wrap=handle_gamepad_event)
+endif()
 if(SANITIZE)
     target_compile_options(game PRIVATE -fsanitize=address,undefined -fno-sanitize=alignment,shift)
     target_link_options(game PRIVATE -fsanitize=address,undefined)

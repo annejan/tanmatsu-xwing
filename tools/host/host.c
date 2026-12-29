@@ -76,7 +76,18 @@ void sw_sound_stop(void) { render = NULL; }
 void sw_audio_lock(void) { pthread_mutex_lock(&audio); }
 void sw_audio_unlock(void) { pthread_mutex_unlock(&audio); }
 
+#ifdef SW_USB_TEST
+#include "badge_hid_host.h"
+void      badge_hid_get_state(badge_hid_state_t* out) { memset(out, 0, sizeof(*out)); }
+void      badge_hid_take_state(badge_hid_state_t* out, bool mouse, bool pad) { (void)mouse; (void)pad; memset(out, 0, sizeof(*out)); }
+esp_err_t badge_hid_init(QueueHandle_t queue) { (void)queue; return ESP_OK; }
+esp_err_t badge_hid_deinit(void) { return ESP_OK; }
+void      sw_usb_pump(void);
+void      sw_platform_input(void) { sw_usb_pump(); }
+#else
 void sw_platform_input(void) {}
+#endif
+void sw_platform_note(char* text, size_t size) { if (size != 0) { text[0] = 0; } }
 void sw_platform_frame(void) {
     static int64_t owed;
     static FILE*   pcm;
@@ -104,10 +115,19 @@ int main(int argc, char** argv) {
     }
     instructions();
     setvbuf(stdout, NULL, _IOLBF, 0);
-    if (!sw_script_load(argv[2])) { perror(argv[2]); return 2; }
+    if (getenv("SW_WRITE") == NULL && !sw_script_load(argv[2])) { perror(argv[2]); return 2; }
     char* folder = realpath(argv[1], NULL);
     if (folder == NULL) { perror(argv[1]); return 2; }
-    sw_settings_load(folder);
+    // As the badge's AUTORUN build: the player's files elsewhere.
+    const char* user = getenv("SW_WRITE");
+    if (user != NULL) {
+        static char text[20000];
+        FILE*       f = fopen(argv[2], "r");
+        if (f != NULL) { fread(text, 1, sizeof(text) - 1, f); fclose(f); }
+        sw_files_user_folder(user);
+        sw_script_text(text, user);
+    }
+    sw_settings_load(user != NULL ? user : folder);
     char       error[1024] = "";
     const bool good        = sw_engine_run(folder, error, sizeof(error));
     sw_settings_flush();

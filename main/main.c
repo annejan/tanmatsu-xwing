@@ -102,11 +102,30 @@ static void show_screen(const char* message, const char* footer) {
     }
 }
 
+#ifdef SW_AUTORUN
+// The last way out of a run with nobody there, from before the card is
+// mounted until the launcher is back. First as the power button does, then
+// without asking anyone.
+static void watchdog_task(void* arg) {
+    (void)arg;
+    vTaskDelay(pdMS_TO_TICKS(SW_AUTORUN_SECONDS * 1000));
+    ESP_LOGE(TAG, "BAD: the time is up");
+    sw_tanmatsu_leave();
+    vTaskDelay(pdMS_TO_TICKS(15000));
+    bsp_device_restart_to_launcher();
+}
+#endif
+
 // Shows a message until a key goes down, then returns to the launcher.
 static void fatal_message(const char* message) {
     ESP_LOGE(TAG, "%s", message);
     tpk_sdlog_flush();
     show_screen(message, "Press any key to return to the launcher");
+#ifdef SW_AUTORUN
+    vTaskDelay(pdMS_TO_TICKS(3000));
+    tpk_sdlog_stop();
+    bsp_device_restart_to_launcher();
+#endif
     QueueHandle_t queue = NULL;
     if (bsp_input_get_queue(&queue) == ESP_OK) {
         // A key that was down when the game stopped is released about now:
@@ -146,6 +165,9 @@ static esp_err_t mount_sd_card(void) {
 
 void app_main(void) {
     const bool crashed = tpk_crashlog_pending();
+#ifdef SW_AUTORUN
+    xTaskCreatePinnedToCore(watchdog_task, "sw-watchdog", 4096, NULL, 20, NULL, 1);
+#endif
 
     // Never erase NVS here: the launcher's settings (WiFi) live in it.
     nvs_flash_init();
@@ -173,9 +195,12 @@ void app_main(void) {
     }
 
     mkdir(SW_GAME_DIR, 0777);
+#ifdef SW_AUTORUN
+    mkdir(SW_WRITE_DIR, 0777);
+#endif
 #ifndef SW_RELEASE
     // No serial console on the Tanmatsu: the log goes to the card.
-    tpk_sdlog_start(SW_GAME_DIR "/log.txt", SW_GAME_DIR "/log.old.txt");
+    tpk_sdlog_start(SW_WRITE_DIR "/log.txt", SW_WRITE_DIR "/log.old.txt");
 #endif
 #ifdef SW_TEST
     esp_log_level_set("*", ESP_LOG_INFO);

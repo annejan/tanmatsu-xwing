@@ -65,7 +65,15 @@ static void __attribute__((noreturn)) quit_to_launcher(const char* error) {
         }
     }
     ESP_LOGI(TAG, "Quitting to the launcher");
-#ifndef SW_RELEASE
+#ifdef SW_AUTORUN
+    sw_refresh_log();
+    ESP_LOGI(TAG, "AUTORUN done");
+    if (error != NULL) {
+        ESP_LOGE(TAG, "BAD: %s", error);
+        error = NULL;  // nobody is there to press a key
+    }
+#endif
+#if !defined(SW_RELEASE) && !defined(SW_AUTORUN)
     tpk_profiler_stop(SW_GAME_DIR "/profile.bin");
 #endif
     // Nothing may run on that could hold the badge on a blank screen.
@@ -108,6 +116,23 @@ void sw_tanmatsu_leave(void) {
     sw_engine_quit();
     // 8 KB: the quit flushes files and stops USB on this stack.
     xTaskCreatePinnedToCore(leave_task, "sw-leave", 8192, NULL, 7, &leaving, 1);
+}
+
+void sw_platform_note(char* text, size_t size) {
+    static tpk_display_stats_t before;
+    tpk_display_stats_t        now;
+    tpk_display_get_stats(&now);
+    const int n = snprintf(text, size, "panel got %u, %u replaced, %u without a signal", (unsigned)(now.presented - before.presented),
+                           (unsigned)(now.replaced - before.replaced), (unsigned)(now.signal_timeouts - before.signal_timeouts));
+    before = now;
+#ifdef SW_AUTORUN
+    if (n > 0 && (size_t)n + 2 < size) {
+        strcpy(text + n, "; ");
+        sw_refresh_note(text + n + 2, size - (size_t)n - 2);
+    }
+#else
+    (void)n;
+#endif
 }
 
 uint32_t sw_random(void) { return esp_random(); }
@@ -157,7 +182,12 @@ void sw_platform_fatal(const char* message) {
 static void game_task(void* arg) {
     (void)arg;
     static char error[400];
-#ifndef SW_RELEASE
+#ifdef SW_AUTORUN
+    extern const char script[] asm("_binary_sw_autorun_start");
+    sw_files_user_folder(SW_WRITE_DIR);
+    if (!sw_script_text(script, SW_WRITE_DIR)) { quit_to_launcher("No script."); }
+    ESP_LOGI(TAG, "AUTORUN start");
+#elif !defined(SW_RELEASE)
     // A run with nobody at the keys. Renamed, so that the next start is a
     // normal one.
     if (sw_script_load(SW_GAME_DIR "/autorun.txt")) {
@@ -166,7 +196,10 @@ static void game_task(void* arg) {
         ESP_LOGI(TAG, "Running autorun.txt");
     }
 #endif
-    sw_settings_load(SW_GAME_DIR);
+    sw_settings_load(SW_WRITE_DIR);
+#ifdef SW_AUTORUN
+    sw_settings.volume = 0;  // and no sound at all: sw_sound.c
+#endif
     const bool ok = sw_engine_run(SW_GAME_DIR, error, sizeof(error));
     sw_settings_flush();
     atomic_store(&stage, SAVED);
@@ -243,7 +276,9 @@ void sw_tanmatsu_start(sw_fatal_fn fatal) {
     }
 #ifndef SW_RELEASE
     xTaskCreatePinnedToCore(heartbeat_task, "sw-heartbeat", 6144, NULL, 2, NULL, 1);
+#ifndef SW_AUTORUN
     tpk_profiler_start(game_task_handle, 0);
+#endif
 #endif
     tpk_crashlog_watch();
 }

@@ -16,6 +16,12 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     include(${COMPONENT}/files.cmake)
 endif()
 set(platform_srcs port/sw_keys.c port/sw_sound.c port/sw_tanmatsu.c port/sw_usb.c port/sw_video.c)
+if(NOT SW_RELEASE)
+    list(APPEND platform_srcs port/sw_usb_test.c)
+endif()
+if(SW_AUTORUN)
+    list(APPEND platform_srcs port/sw_refresh.c)
+endif()
 
 idf_component_register(
     SRCS ${ENGINE_SOURCES} ${PORT_SOURCES} ${platform_srcs}
@@ -56,4 +62,13 @@ if(SW_TEST)
 endif()
 if(SW_RELEASE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE SW_RELEASE=1)
+else()
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE SW_USB_TEST=1)
+endif()
+# The script that the app plays by itself (Makefile, AUTORUN).
+if(SW_AUTORUN)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE SW_AUTORUN=1)
+    configure_file(${COMPONENT}/../../${SW_AUTORUN} ${CMAKE_CURRENT_BINARY_DIR}/sw_autorun COPYONLY)
+    target_add_binary_data(${COMPONENT_LIB} ${CMAKE_CURRENT_BINARY_DIR}/sw_autorun TEXT)
+    target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=dw_gdma_channel_enable_ctrl")  # sw_refresh.c
 endif()
