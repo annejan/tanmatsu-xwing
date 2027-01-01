@@ -62,8 +62,8 @@ bool sw_sound_start(int rate, sw_render_fn fn, void* user) {
         }
         render      = fn;
         render_user = user;
+        tpk_audio_set_volume(sw_settings.volume);  // first: the start must not be louder
         running = tpk_audio_start(fill) == ESP_OK;
-        tpk_audio_set_volume(sw_settings.volume);
 #ifdef SW_AUTORUN
         bsp_audio_set_amplifier(false);
 #endif

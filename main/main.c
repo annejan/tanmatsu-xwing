@@ -23,11 +23,13 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "sw_port.h"
 #include "sw_tanmatsu.h"
 #include "nvs_flash.h"
 #include "pax_fonts.h"
 #include "pax_gfx.h"
 #include "pax_text.h"
+#include "tpk_audio.h"
 #include "tpk_crashlog.h"
 #include "tpk_sdlog.h"
 
@@ -226,5 +228,10 @@ void app_main(void) {
 
     show_screen("Loading...", "Power button: leave the game");
     tpk_sdlog_flush();
+    // The volume that the player set in the launcher. One that the player set in
+    // the game replaces it (sw_settings_load()). Here and not in the game's
+    // task, because it reads the flash chip, which a task with its stack in
+    // PSRAM must not do.
+    sw_settings.volume = tpk_audio_launcher_volume();
     sw_tanmatsu_start(fatal_message);
 }

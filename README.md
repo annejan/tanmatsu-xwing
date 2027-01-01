@@ -79,7 +79,7 @@ stick of a game controller. The left space bar clicks.
 
 | Key everywhere | |
 |---|---|
-| Volume keys | volume |
+| Volume keys | volume; the game starts at the launcher's |
 | Power button | leave the game |
 
 A USB mouse steers in flight as a stick that returns to the middle. The left

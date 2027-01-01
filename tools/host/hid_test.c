@@ -106,8 +106,19 @@ static void device(const char* name, const uint8_t* desc, size_t size, uint16_t 
     printf("%-34s numbering %d, %2d buttons, %s\n", name, (int)numbering, pad.layout.button_count, failures == before ? "good" : "BAD");
 }
 
+/// Reports that a real Stadia controller sent: a trigger is an axis and a button in one.
+static void stadia_triggers(void) {
+    static const uint8_t left[]  = {0x03, 0x08, 0x04, 0x00, 0x80, 0x80, 0x80, 0x80, 0xff, 0x00, 0x00};
+    static const uint8_t right[] = {0x03, 0x08, 0x08, 0x00, 0x80, 0x80, 0x80, 0x80, 0x00, 0xff, 0x00};
+    gamepad_report_t     g       = parse_gamepad_report(left, sizeof(left), &pad, numbering);
+    TRUE_("Stadia, left trigger alone", sw_pad_from_report(&g).buttons == SW_PAD_LT);
+    g = parse_gamepad_report(right, sizeof(right), &pad, numbering);
+    TRUE_("Stadia, right trigger alone", sw_pad_from_report(&g).buttons == SW_PAD_RT);
+}
+
 int main(void) {
     device("Stadia Controller", gamepad1_desc, sizeof(gamepad1_desc), 0x18D1, 0x9400);
+    stadia_triggers();
     device("copy of a DualShock 4", gamepad2_desc, sizeof(gamepad2_desc), 0, 0);
     device("Xbox Wireless Controller", gamepad5_desc, sizeof(gamepad5_desc), 0x045E, 0x0B12);
     device("Luna Controller", gamepad8_desc, sizeof(gamepad8_desc), 0x1949, 0x0419);
